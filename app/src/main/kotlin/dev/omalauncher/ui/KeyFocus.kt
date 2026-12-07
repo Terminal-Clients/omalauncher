@@ -1,5 +1,6 @@
 package dev.omalauncher.ui
 
+import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
@@ -56,6 +57,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -82,6 +84,9 @@ private class KeyHold {
 /** A gamepad's A comes as itself, or as the D-pad's center where nothing takes it. */
 internal val activateKeys = setOf(Key.Enter, Key.NumPadEnter, Key.DirectionCenter, Key.Spacebar, Key.ButtonA)
 
+@Composable
+internal fun keysStayFocusable(): Boolean = !LocalContext.current.packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
+
 /** Compose's arrows only move between neighbors, never into one. */
 @Composable
 fun Modifier.keyActivated(
@@ -93,6 +98,7 @@ fun Modifier.keyActivated(
     onFocus: (FocusState) -> Unit = {},
 ): Modifier {
     val inputMode = LocalInputModeManager.current
+    val keys = keysStayFocusable()
     val focusManager = LocalFocusManager.current
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val hold = remember { KeyHold() }
@@ -100,7 +106,7 @@ fun Modifier.keyActivated(
     val self = remember { FocusRequester() }
     val refocus = remember { { self.requestFocus() } }
     return this
-        .focusProperties { canFocus = inputMode.inputMode == InputMode.Keyboard }
+        .focusProperties { canFocus = keys || inputMode.inputMode == InputMode.Keyboard }
         .onFocusChanged {
             if (!it.isFocused) hold.down = false
             hold.self = it.isFocused
@@ -338,9 +344,10 @@ fun Modifier.keyStepped(
     onStep: (by: Int, fine: Boolean) -> Boolean,
 ): Modifier {
     val inputMode = LocalInputModeManager.current
+    val keys = keysStayFocusable()
     var focused by remember { mutableStateOf(false) }
     return this
-        .focusProperties { canFocus = inputMode.inputMode == InputMode.Keyboard }
+        .focusProperties { canFocus = keys || inputMode.inputMode == InputMode.Keyboard }
         .onFocusChanged { focused = it.isFocused }
         .onKeyEvent { e ->
             val by =
@@ -360,6 +367,7 @@ fun Modifier.keyStepped(
 @Composable
 fun Modifier.keyScrolled(around: Boolean = false): Modifier {
     val inputMode = LocalInputModeManager.current
+    val keys = keysStayFocusable()
     val scope = rememberCoroutineScope()
     val requester = remember { BringIntoViewRequester() }
     val step = with(LocalDensity.current) { 48.dp.toPx() }
@@ -368,7 +376,7 @@ fun Modifier.keyScrolled(around: Boolean = false): Modifier {
     return this
         .bringIntoViewRequester(requester)
         .then(LaidElement(laid))
-        .focusProperties { canFocus = inputMode.inputMode == InputMode.Keyboard }
+        .focusProperties { canFocus = keys || inputMode.inputMode == InputMode.Keyboard }
         .onFocusChanged { focused = it.isFocused }
         .onKeyEvent { e ->
             if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
