@@ -52,6 +52,9 @@ android {
             isDefault = true
         }
         create("play") { dimension = "store" }
+        // Horizon OS (Meta Quest): the same app as a 2D panel. Its manifest adds the Horizon metadata and
+        // drops what the headset does not have; the code branches on the platform, never on the flavor.
+        create("quest") { dimension = "store" }
     }
 
     externalNativeBuild {
