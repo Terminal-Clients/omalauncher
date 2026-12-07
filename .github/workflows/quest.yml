@@ -42,7 +42,7 @@ jobs:
           apk=$(ls "$RUNNER_TEMP"/oma/omalauncher-*.apk | sort -V | tail -1)
           mkdir -p app/src/main/jniLibs/arm64-v8a
           unzip -o -j "$apk" 'lib/arm64-v8a/libproot.so' 'lib/arm64-v8a/libproot-loader.so' 'lib/arm64-v8a/libtalloc.so' 'lib/arm64-v8a/libandroid-shmem.so' -d app/src/main/jniLibs/arm64-v8a
-          "$GITHUB_WORKSPACE/scripts/quest-sources-digest.py" app/src/main/jniLibs/arm64-v8a/.source
+          python3 "$GITHUB_WORKSPACE/scripts/quest-sources-digest.py" app/src/main/jniLibs/arm64-v8a/.source
 
       - name: Build the APK
         run: ./gradlew :app:assembleFossDebug
