@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 
-/** An install an F-Droid client made never asks GitHub: F-Droid ships each release some days later and updates it itself. */
 class LauncherUpdates(
     private val context: Context,
 ) {
@@ -74,8 +73,6 @@ class LauncherUpdates(
         val FDROID_CLIENTS = setOf("org.fdroid.fdroid", "org.fdroid.basic", "com.looker.droidify", "com.machiav3lli.fdroid")
 
         private val TAG_VERSION = Regex("""v(\d+(?:\.\d+)*)""")
-
-        /** GitHub releases also hold drafts, pre-releases and tags that aren't the app's, like mesa-zink-…; the app's are like v1.5.0. */
         fun newerRelease(
             json: String,
             current: String,
