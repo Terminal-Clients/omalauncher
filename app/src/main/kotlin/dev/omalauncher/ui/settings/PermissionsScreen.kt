@@ -1,6 +1,7 @@
 package dev.omalauncher.ui.settings
 
 import android.Manifest
+import android.content.Context
 import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.content.Intent
@@ -48,6 +49,19 @@ private class Permission(
     val turnOff: () -> Unit,
 )
 
+private fun permissionRow(
+    context: Context,
+    permission: String,
+    @StringRes title: Int,
+    uses: String,
+    ask: () -> Unit,
+    turnOff: () -> Unit,
+): Permission? =
+    if (!context.declares(permission)) {
+        null
+    } else {
+        Permission(title, uses, context.hasPermission(permission), ask, turnOff)
+    }
 /** Android keeps the switches: an app can't give a permission back itself, so turning one off opens its page. */
 @Composable
 fun PermissionsScreen(
@@ -95,27 +109,9 @@ fun PermissionsScreen(
         val notifications = context.getSystemService(NotificationManager::class.java)
         val rows =
             listOfNotNull(
-                Permission(
-                    R.string.permissions_mic,
-                    stringResource(R.string.permissions_mic_uses),
-                    context.hasPermission(Manifest.permission.RECORD_AUDIO),
-                    askMic,
-                    appDetails,
-                ),
-                Permission(
-                    R.string.permissions_location,
-                    stringResource(R.string.permissions_location_uses),
-                    context.hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION),
-                    askLocation,
-                    appDetails,
-                ),
-                Permission(
-                    R.string.permissions_calendar,
-                    stringResource(R.string.permissions_calendar_uses),
-                    context.hasPermission(Manifest.permission.READ_CALENDAR),
-                    askCalendar,
-                    appDetails,
-                ),
+                permissionRow(context, Manifest.permission.RECORD_AUDIO, R.string.permissions_mic, stringResource(R.string.permissions_mic_uses), askMic, appDetails),
+                permissionRow(context, Manifest.permission.ACCESS_COARSE_LOCATION, R.string.permissions_location, stringResource(R.string.permissions_location_uses), askLocation, appDetails),
+                permissionRow(context, Manifest.permission.READ_CALENDAR, R.string.permissions_calendar, stringResource(R.string.permissions_calendar_uses), askCalendar, appDetails),
                 if (context.declares(Manifest.permission.READ_CALL_LOG)) {
                     Permission(
                         R.string.permissions_call_log,
@@ -127,20 +123,8 @@ fun PermissionsScreen(
                 } else {
                     null
                 },
-                Permission(
-                    R.string.permissions_contacts,
-                    stringResource(R.string.permissions_contacts_uses),
-                    context.hasPermission(Manifest.permission.READ_CONTACTS),
-                    askContacts,
-                    appDetails,
-                ),
-                Permission(
-                    R.string.permissions_phone,
-                    stringResource(R.string.permissions_phone_uses),
-                    context.hasPermission(Manifest.permission.CALL_PHONE),
-                    askCalling,
-                    appDetails,
-                ),
+                permissionRow(context, Manifest.permission.READ_CONTACTS, R.string.permissions_contacts, stringResource(R.string.permissions_contacts_uses), askContacts, appDetails),
+                permissionRow(context, Manifest.permission.CALL_PHONE, R.string.permissions_phone, stringResource(R.string.permissions_phone_uses), askCalling, appDetails),
                 if (VoipCalls.asked(context)) {
                     Permission(
                         R.string.permissions_kept_calls,
