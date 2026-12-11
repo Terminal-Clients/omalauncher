@@ -2,6 +2,10 @@ package dev.omalauncher.ui.home
 
 import androidx.compose.animation.core.animateIntOffsetAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -80,10 +84,13 @@ fun FolderTile(
     dot: Boolean = false,
 ) {
     val spoken = folder.name?.let { stringResource(R.string.home_folder_named, it) } ?: stringResource(R.string.home_folder)
+    val hover = remember { MutableInteractionSource() }
     BoxWithConstraints(
         modifier
             .tileFrame(focused)
             .clearAndSetSemantics { contentDescription = spoken }
+            .hoverable(hover)
+            .indication(hover, LocalIndication.current)
             .pointerInput(folder.key) { detectTapGestures(onTap = { onTap() }) }
             .padding(4.dp),
     ) {

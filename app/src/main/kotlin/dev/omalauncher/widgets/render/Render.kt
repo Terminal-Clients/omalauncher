@@ -9,6 +9,10 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -32,7 +36,6 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.PressGestureScope
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -1086,10 +1089,13 @@ private fun keyFocus(
     val haptics = LocalHapticFeedback.current
     val claim = LocalLongPressClaim.current
     val bounds = remember { mutableStateOf(IntSize.Zero) }
+    val hover = remember { MutableInteractionSource() }
     val radius = p.float("radius", (if (p.has("border")) 8f else 4f) * LauncherStyle.cornerScale)
     fun at(a: Action) = fire(a, bounds.value.width / 2f, bounds.value.height / 2f)
     return Modifier
         .onSizeChanged { bounds.value = it }
+        .hoverable(hover)
+        .indication(hover, LocalIndication.current)
         .keyActivated(
             onTap = tap?.let { { at(it) } },
             onLongPress =
