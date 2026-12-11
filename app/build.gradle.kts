@@ -5,6 +5,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.meta.spatial.plugin)
 }
 
 val uploadKey = rootProject.file("keystore.properties").takeIf { it.exists() }
@@ -205,6 +206,10 @@ dependencies {
     implementation(project(":owl"))
     implementation(files(sherpaAar))
     "playImplementation"(libs.play.app.update)
+    // The immersive mode (src/quest) is the only code that talks to Spatial SDK; other flavors stay on plain panels.
+    "questImplementation"(libs.meta.spatial.sdk)
+    "questImplementation"(libs.meta.spatial.sdk.toolkit)
+    "questImplementation"(libs.meta.spatial.sdk.vr)
     // Play's library brings fragment 1.0.0, too old for registerForActivityResult.
     "playImplementation"(libs.androidx.fragment)
     testImplementation(libs.junit)
