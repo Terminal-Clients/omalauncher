@@ -23,6 +23,7 @@
          context.declares(...) before using any of them, so the features simply do not appear. -->
     <uses-permission
         android:name="android.permission.CALL_PHONE"
+        tools:ignore="PermissionImpliesUnsupportedChromeOsHardware"
         tools:node="remove" />
     <uses-permission
         android:name="android.permission.READ_CONTACTS"
