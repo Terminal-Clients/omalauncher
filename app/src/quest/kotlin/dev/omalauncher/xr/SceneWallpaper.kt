@@ -6,8 +6,8 @@ import java.io.File
 
 /**
  * The wallpaper as the scene's texture. The launcher's own [dev.omalauncher.theme.ThemeStore.wallpaper] is a Compose
- * bitmap for a phone-sized window; a texture 12 m wide needs more pixels, so the background file is decoded at up to
- * 2048 px on the long side instead of being scaled up from the window's copy.
+ * bitmap for a phone-sized window; a texture 25 m around needs more pixels, so the background file is decoded at up
+ * to 4096 px on the long side instead of being scaled up from the window's copy.
  */
 internal object SceneWallpaper {
     private var decoded: Pair<File, Bitmap>? = null
@@ -20,9 +20,27 @@ internal object SceneWallpaper {
         BitmapFactory.decodeFile(file.path, size)
         if (size.outWidth <= 0 || size.outHeight <= 0) return null
         var sample = 1
-        while (maxOf(size.outWidth, size.outHeight) / (sample * 2) >= 2048) sample *= 2
+        while (maxOf(size.outWidth, size.outHeight) / (sample * 2) >= 4096) sample *= 2
         val bitmap = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
         if (bitmap != null) decoded = file to bitmap
         return bitmap
+    }
+
+    /** The colour the scene fades into past the photo: a coarse average, which is all a backdrop needs. */
+    fun average(bitmap: Bitmap): Int {
+        var r = 0L
+        var g = 0L
+        var b = 0L
+        var n = 0
+        for (y in 1 until 8) {
+            for (x in 1 until 8) {
+                val pixel = bitmap.getPixel(bitmap.width * x / 8, bitmap.height * y / 8)
+                r += (pixel shr 16) and 0xFF
+                g += (pixel shr 8) and 0xFF
+                b += pixel and 0xFF
+                n++
+            }
+        }
+        return android.graphics.Color.rgb((r / n).toInt(), (g / n).toInt(), (b / n).toInt())
     }
 }
