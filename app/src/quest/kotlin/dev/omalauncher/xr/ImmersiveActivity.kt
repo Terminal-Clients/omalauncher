@@ -100,8 +100,9 @@ class ImmersiveActivity : AppSystemActivity() {
     override fun onSceneReady() {
         super.onSceneReady()
         scene.setReferenceSpace(ReferenceSpace.LOCAL_FLOOR)
-        // Looking at the panel from where the user stands: the origin sits a step back, facing -z.
-        scene.setViewOrigin(0.0f, 0.0f, 0.4f, 180.0f)
+        // Facing -z, where the panel and the mural are: no yaw, so a recentering puts the user back at the launcher
+        // instead of turning the scene round.
+        scene.setViewOrigin(0.0f, 0.0f, 0.4f)
         scene.enableHolePunching(false)
         // The launcher's own light, so nothing in the scene depends on the IBL the environment would provide.
         scene.setLightingEnvironment(
