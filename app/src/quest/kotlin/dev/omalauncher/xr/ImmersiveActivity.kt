@@ -21,6 +21,7 @@ import com.meta.spatial.compose.composePanel
 import com.meta.spatial.core.Color4
 import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose
+import com.meta.spatial.core.Quaternion
 import com.meta.spatial.core.SpatialFeature
 import com.meta.spatial.core.Vector3
 import com.meta.spatial.runtime.ReferenceSpace
@@ -35,6 +36,7 @@ import com.meta.spatial.toolkit.PanelRegistration
 import com.meta.spatial.toolkit.Transform
 import com.meta.spatial.toolkit.UIPanelSettings
 import com.meta.spatial.toolkit.ViewPanelRegistration
+import com.meta.spatial.toolkit.fromSphere
 import com.meta.spatial.vr.VRFeature
 import dev.omalauncher.App
 import dev.omalauncher.R
@@ -133,13 +135,24 @@ class ImmersiveActivity : AppSystemActivity() {
             ),
         )
 
-        // The launcher itself: the same 500x800 dp the plain 2D panel gets, so its layout does not change. LineTest:
-        // the controller ray and the stick have to find it, or nothing in the window reacts.
+        // The launcher itself, in front: the SDK's forward is +z here, and the panel faces back at the user. The same
+        // 500x800 dp the plain 2D panel gets, so its layout does not change. LineTest: the ray has to find it.
         Entity.create(
             listOf(
                 Panel(R.id.xr_launcher_panel, MeshCollision.LineTest),
-                Transform(Pose(Vector3(0f, 1.35f, -1.9f))),
+                Transform(Pose(Vector3(0f, 1.35f, 1.9f), Quaternion(0f, 180f, 0f))),
             ),
+        )
+
+        // TEMP: a plain mesh next to the panel, to tell "the SDK draws no pointer at all" from "the panel is not
+        // hit". Remove once the pointer works.
+        Entity.fromSphere(
+            0.08f,
+            Transform(Pose(Vector3(0.9f, 1.5f, 1.6f))),
+            Material().apply {
+                baseColor = Color4(1f, 0.25f, 0.25f, 1f)
+                unlit = true
+            },
         )
     }
 
