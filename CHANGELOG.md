@@ -6,6 +6,22 @@ Dates are when the build was uploaded to Play.
 
 ## Unreleased
 
+## Quest port 1 (fork, versionCode 50) - 2026-12-11
+
+The fork runs Omalauncher on Meta Quest headsets (Horizon OS, Android 14) as a 2D panel app.
+
+- A `quest` flavor (`dev.omalauncher.quest`) installs next to the upstream app and carries the Horizon
+  metadata (`com.oculus.application_type=panel`, supported devices) and drops the permissions the store
+  forbids (calls, contacts, calendar, delete packages).
+- Keys stay a first-class input on a device without a touchscreen: with a controller ray or a trackpad
+  Compose stays in `InputMode.Touch`, and the launcher used to turn key focus off there, so the D-pad
+  could not enter the drawer.
+- Tiles, widget buttons and folders show a hover state, like the clickable parts already did.
+- `Super+Left`/`Super+Right` switch home pages, the key equivalent of the page swipe.
+- The permission screen lists only what the build declares, so a headset shows no calendar, contacts or
+  calls rows it cannot grant.
+- Release builds are signed from `keystore.properties`; `docs/quest/` has the install guide, the panel
+  model, the upstream-sync procedure and the manual test pass.
 ## 1.14.0 (versionCode 50) – 2026-11-29
 
 - The today widget can take its weather from Open-Meteo instead of wttr.in, for when wttr is down or
