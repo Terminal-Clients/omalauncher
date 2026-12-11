@@ -4,13 +4,14 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import androidx.compose.ui.graphics.asAndroidBitmap
+import com.meta.spatial.compose.ComposeFeature
+import com.meta.spatial.compose.composePanel
 import com.meta.spatial.core.Color4
 import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose
 import com.meta.spatial.core.SpatialFeature
 import com.meta.spatial.core.Vector3
 import com.meta.spatial.runtime.ReferenceSpace
-import com.meta.spatial.toolkit.ActivityPanelRegistration
 import com.meta.spatial.toolkit.AppSystemActivity
 import com.meta.spatial.toolkit.DpDisplayOptions
 import com.meta.spatial.toolkit.Material
@@ -24,21 +25,26 @@ import com.meta.spatial.toolkit.UIPanelSettings
 import com.meta.spatial.toolkit.ViewPanelRegistration
 import com.meta.spatial.vr.VRFeature
 import dev.omalauncher.App
-import dev.omalauncher.MainActivity
 import dev.omalauncher.R
+import dev.omalauncher.ui.home.LauncherRoot
+import dev.omalauncher.ui.home.LauncherState
 
 /**
- * The launcher inside its own space instead of a bare Horizon panel: the launcher activity is embedded as a panel
- * with a backdrop behind it, so the wallpaper can surround the window the way the Home environment does.
+ * The launcher inside its own space instead of a bare Horizon panel: the launcher UI is drawn into a panel in the
+ * scene, with the wallpaper hanging behind it the way the Home environment does.
  *
- * Hybrid app: the same APK still opens [MainActivity] as an ordinary 2D panel; this activity is launched from the
- * launcher itself and handed back with Back.
+ * The panel is a Compose panel, not an activity panel: Horizon OS refuses to start an activity on the virtual display
+ * the SDK creates ("Permission Denial ... launchDisplayId"), so [LauncherRoot] is hosted directly, on its own
+ * [LauncherState] and the process-wide runtime.
  */
 class ImmersiveActivity : AppSystemActivity() {
-    /** Read once: the panel is a texture, and the theme's bitmap is what the launcher itself shows. */
-    private val wallpaper: Bitmap? by lazy { (application as? App)?.runtime?.themes?.wallpaper?.asAndroidBitmap() }
+    private val runtime get() = (application as App).runtime
+    private val state = LauncherState()
 
-    override fun registerFeatures(): List<SpatialFeature> = listOf(VRFeature(this))
+    /** Read once: the panel is a texture, and the theme's bitmap is what the launcher itself shows. */
+    private val wallpaper: Bitmap? by lazy { runtime.themes.wallpaper?.asAndroidBitmap() }
+
+    override fun registerFeatures(): List<SpatialFeature> = listOf(VRFeature(this), ComposeFeature())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,6 +56,13 @@ class ImmersiveActivity : AppSystemActivity() {
         // Looking at the panel from where the user stands: the origin sits a step back, facing -z.
         scene.setViewOrigin(0.0f, 0.0f, 0.4f, 180.0f)
         scene.enableHolePunching(false)
+        // The launcher's own light, so nothing in the scene depends on the IBL the environment would provide.
+        scene.setLightingEnvironment(
+            ambientColor = Vector3(1.2f),
+            sunColor = Vector3(7.0f, 7.0f, 7.0f),
+            sunDirection = -Vector3(1.0f, 3.0f, -2.0f),
+            environmentIntensity = 0.3f,
+        )
 
         // Behind everything, so a scene without a wallpaper is not a black void: the runtime's skybox mesh, unlit
         // and tinted to the launcher's dark backdrop.
@@ -72,7 +85,7 @@ class ImmersiveActivity : AppSystemActivity() {
             ),
         )
 
-        // The launcher panel: the same 500x800 dp the plain 2D panel gets, so its layout does not change.
+        // The launcher itself: the same 500x800 dp the plain 2D panel gets, so its layout does not change.
         Entity.create(
             listOf(
                 Panel(R.id.xr_launcher_panel),
@@ -93,16 +106,19 @@ class ImmersiveActivity : AppSystemActivity() {
                     )
                 },
             ),
-            ActivityPanelRegistration(
-                R.id.xr_launcher_panel,
-                classIdCreator = { MainActivity::class.java },
-                settingsCreator = {
-                    UIPanelSettings(
-                        shape = QuadShapeOptions(width = 1.15f, height = 1.84f),
-                        display = DpDisplayOptions(width = 500f, height = 800f),
-                    )
-                },
-            ),
+            PanelRegistration(R.id.xr_launcher_panel) {
+                config {
+                    width = 1.15f
+                    height = 1.84f
+                    layoutWidthInDp = 500f
+                    layoutHeightInDp = 800f
+                }
+                composePanel {
+                    setContent {
+                        LauncherRoot(runtime, state)
+                    }
+                }
+            },
         )
 
     private companion object {

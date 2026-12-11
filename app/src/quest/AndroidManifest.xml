@@ -24,11 +24,20 @@
             android:name="libossdk.oculus.so"
             android:required="true" />
         <meta-data
-            android:name="com.oculus.application_type"
-            android:value="panel" />
-        <meta-data
             android:name="com.oculus.supportedDevices"
             android:value="quest2|quest3|quest3s|questpro" />
+
+        <!-- The sample hybrid app tags its panel activity with 2D and keeps the LAUNCHER filter, so the app still
+             starts as a panel; the immersive activity is reached from the launcher itself. -->
+        <activity
+            android:name="dev.omalauncher.MainActivity"
+            android:allowEmbedded="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="com.oculus.intent.category.2D" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name="dev.omalauncher.xr.ImmersiveActivity"
@@ -40,6 +49,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="com.oculus.intent.category.VR" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
     </application>

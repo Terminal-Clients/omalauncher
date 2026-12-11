@@ -210,6 +210,7 @@ dependencies {
     "questImplementation"(libs.meta.spatial.sdk)
     "questImplementation"(libs.meta.spatial.sdk.toolkit)
     "questImplementation"(libs.meta.spatial.sdk.vr)
+    "questImplementation"(libs.meta.spatial.sdk.compose)
     // Play's library brings fragment 1.0.0, too old for registerForActivityResult.
     "playImplementation"(libs.androidx.fragment)
     testImplementation(libs.junit)

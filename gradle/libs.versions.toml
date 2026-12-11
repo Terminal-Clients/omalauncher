@@ -27,6 +27,7 @@ zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 meta-spatial-sdk = { module = "com.meta.spatial:meta-spatial-sdk", version.ref = "spatialsdk" }
 meta-spatial-sdk-toolkit = { module = "com.meta.spatial:meta-spatial-sdk-toolkit", version.ref = "spatialsdk" }
 meta-spatial-sdk-vr = { module = "com.meta.spatial:meta-spatial-sdk-vr", version.ref = "spatialsdk" }
+meta-spatial-sdk-compose = { module = "com.meta.spatial:meta-spatial-sdk-compose", version.ref = "spatialsdk" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
