@@ -86,7 +86,7 @@ class ImmersiveActivity : AppSystemActivity() {
 
     /** The scene is up before the theme has loaded, so the backdrop asks again until there is a bitmap. */
     private fun wallpaperNow(): Bitmap? =
-        runtime.themes.wallpaper?.asAndroidBitmap() ?: SceneWallpaper.decode(runtime.themes.background)
+        SceneWallpaper.decode(runtime.themes.background) ?: runtime.themes.wallpaper?.asAndroidBitmap()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 

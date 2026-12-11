@@ -28,19 +28,23 @@ internal object SceneWallpaper {
 
     /** The colour the scene fades into past the photo: a coarse average, which is all a backdrop needs. */
     fun average(bitmap: Bitmap): Int {
+        // The launcher's own wallpaper is often a HARDWARE bitmap, which refuses getPixel.
+        val readable = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false) else bitmap
+        if (readable == null) return android.graphics.Color.BLACK
         var r = 0L
         var g = 0L
         var b = 0L
         var n = 0
         for (y in 1 until 8) {
             for (x in 1 until 8) {
-                val pixel = bitmap.getPixel(bitmap.width * x / 8, bitmap.height * y / 8)
+                val pixel = readable.getPixel(readable.width * x / 8, readable.height * y / 8)
                 r += (pixel shr 16) and 0xFF
                 g += (pixel shr 8) and 0xFF
                 b += pixel and 0xFF
                 n++
             }
         }
+        if (readable !== bitmap) readable.recycle()
         return android.graphics.Color.rgb((r / n).toInt(), (g / n).toInt(), (b / n).toInt())
     }
 }
