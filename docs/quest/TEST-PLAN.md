@@ -56,18 +56,22 @@ Device: Quest 3S, Android 14 (API 34), HorizonOS, arm64-v8a. Package of the ques
     `run-as dev.omalauncher.quest cat files/arch/root/t.txt` shows `ok`.
 21. Scroll the terminal with the stick; right click with Grip (or the trackpad): both work.
 22. `btop` from the terminal draws and updates.
-23. `/dev/kgsl-3d0` is readable in the guest (GPU acceleration can be turned on in settings).
+23. `/dev/kgsl-3d0` is readable in the guest, and `gpu_model` names the Adreno (740 on the 3S).
+24. Settings > linux > gpu ends with `Vulkan: the Adreno driver did not load: GPUMEM_ALLOC_ID failed
+    (Permission denied)`: Horizon OS's KGSL refuses GPU memory allocation to apps, so Turnip creates an
+    instance but no device. Software rendering stays on and nothing else breaks. A build that gets past
+    this line is a Horizon OS change and worth a new run.
 
 ## Panels and windows
 
-24. Open two Linux windows at once (two terminals): both panels stay visible, each keeps its own input.
-25. Switch focus between them with the controller: the unfocused panel keeps drawing (it stays visible).
-26. Resize a panel by its corner: the layout adapts (compact to expanded), nothing is clipped.
-27. Back from each screen returns where it came from; nothing is lost.
+25. Open two Linux windows at once (two terminals): both panels stay visible, each keeps its own input.
+26. Switch focus between them with the controller: the unfocused panel keeps drawing (it stays visible).
+27. Resize a panel by its corner: the layout adapts (compact to expanded), nothing is clipped.
+28. Back from each screen returns where it came from; nothing is lost.
 
 ## Long run
 
-28. Leave a terminal with `btop` running for 30 minutes: no ANR or crash, memory does not grow
+29. Leave a terminal with `btop` running for 30 minutes: no ANR or crash, memory does not grow
     monotonically, the headset stays warm but usable.
 
 ## What to record

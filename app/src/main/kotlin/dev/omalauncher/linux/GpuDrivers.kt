@@ -215,9 +215,14 @@ internal object GpuDrivers {
             "export $key=${shellQuote(value)};"
         }
         val failure = shellQuote("Vulkan: the ${driver.label} driver did not load")
+        // stderr says why: a library the loader could not find, or the kernel refusing the GPU memory a driver
+        // allocates on start (Horizon OS answers KGSL's GPUMEM_ALLOC_ID with EPERM). A bare "did not load" sends the
+        // reader looking in the wrong place.
         return "{ unset LIBGL_ALWAYS_SOFTWARE VK_ICD_FILENAMES VK_DRIVER_FILES; " + exports +
-            " vk=\$(timeout 60 vulkaninfo --summary 2>/dev/null); echo \"\$vk\" | grep -E 'deviceName|driverID';" +
-            " { echo \"\$vk\" | grep -q ${shellQuote(driver.probeId)} || { echo $failure; false; }; } &&" +
+            " vk=\$(timeout 60 vulkaninfo --summary 2>&1); echo \"\$vk\" | grep -E 'deviceName|driverID';" +
+            " { echo \"\$vk\" | grep -q ${shellQuote(driver.probeId)} || {" +
+            " reason=\$(echo \"\$vk\" | grep -iE '$PROBE_REASON' | head -n 1 | sed 's/^.*: //');" +
+            " echo $failure\${reason:+: \$reason}; false; }; } &&" +
             " { timeout 60 eglinfo -B -p surfaceless 2>/dev/null | grep 'renderer: zink' || { echo 'OpenGL: zink did not start on the GPU'; false; }; }; }"
     }
 
@@ -280,4 +285,7 @@ internal object GpuDrivers {
                 " " !in member,
         ) { "unsafe archive member" }
     }
+
+    /** Lines of vulkaninfo's output that say why a driver that was found could not be used. */
+    private const val PROBE_REASON = "permission denied|failed in icd|no such file|cannot open shared object|not found"
 }
