@@ -210,6 +210,8 @@ class MainActivity : ComponentActivity() {
                 }
             KeyEvent.KEYCODE_A -> state.promptRequest = PromptRequest.Type
             in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> state.requestedPage = keyCode - KeyEvent.KEYCODE_0
+            KeyEvent.KEYCODE_DPAD_LEFT -> state.requestedPage = (state.currentPage - 1).coerceAtLeast(1)
+            KeyEvent.KEYCODE_DPAD_RIGHT -> state.requestedPage = state.currentPage + 1
             else -> return false
         }
         return true
