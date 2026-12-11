@@ -40,6 +40,10 @@ import dev.omalauncher.App
 import dev.omalauncher.R
 import dev.omalauncher.ui.home.LauncherRoot
 import dev.omalauncher.ui.home.LauncherState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * The launcher inside its own space instead of a bare Horizon panel: the launcher UI is drawn into a panel in the
@@ -56,8 +60,7 @@ class ImmersiveActivity : AppSystemActivity() {
     /**
      * A Compose panel has a lifecycle owner but no back dispatcher, and the launcher's screens call BackHandler.
      * Our own registry backs the callbacks; Back pressed on the controller still leaves the scene.
-     */
-    private val backLifecycle =
+     */    private val backLifecycle =
         object : LifecycleOwner {
             val registry = LifecycleRegistry(this)
             override val lifecycle: Lifecycle get() = registry
@@ -79,14 +82,19 @@ class ImmersiveActivity : AppSystemActivity() {
                 }
         }
 
-    /** Read once: the panel is a texture, and the theme's bitmap is what the launcher itself shows. */
-    private val wallpaper: Bitmap? by lazy { runtime.themes.wallpaper?.asAndroidBitmap() }
+    /** The scene is up before the theme has loaded, so the backdrop asks again until there is a bitmap. */
+    private fun wallpaperNow(): Bitmap? =
+        runtime.themes.wallpaper?.asAndroidBitmap() ?: SceneWallpaper.decode(runtime.themes.background)
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun registerFeatures(): List<SpatialFeature> = listOf(VRFeature(this), ComposeFeature())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         backLifecycle.registry.currentState = Lifecycle.State.RESUMED
+        // The launcher loads the theme from its own composition; the scene may be the only thing running.
+        scope.launch { runtime.themes.load() }
     }
 
     override fun onSceneReady() {
@@ -124,10 +132,11 @@ class ImmersiveActivity : AppSystemActivity() {
             ),
         )
 
-        // The launcher itself: the same 500x800 dp the plain 2D panel gets, so its layout does not change.
+        // The launcher itself: the same 500x800 dp the plain 2D panel gets, so its layout does not change. LineTest:
+        // the controller ray and the stick have to find it, or nothing in the window reacts.
         Entity.create(
             listOf(
-                Panel(R.id.xr_launcher_panel),
+                Panel(R.id.xr_launcher_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(0f, 1.35f, -1.9f))),
             ),
         )
@@ -137,7 +146,7 @@ class ImmersiveActivity : AppSystemActivity() {
         listOf(
             ViewPanelRegistration(
                 R.id.xr_backdrop,
-                dynamicViewCreator = { _, context: android.content.Context -> BackdropView(context, wallpaper, SCRIM) },
+                dynamicViewCreator = { _, context: android.content.Context -> BackdropView(context, ::wallpaperNow, SCRIM) },
                 settingsCreator = {
                     UIPanelSettings(
                         shape = QuadShapeOptions(width = 12f, height = 6.75f),
