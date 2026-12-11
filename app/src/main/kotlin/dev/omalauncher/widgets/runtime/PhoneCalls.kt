@@ -80,7 +80,8 @@ class PhoneCalls(
         VoipCalls.record(context)
         recheck()
         val log = Manifest.permission.READ_CALL_LOG.takeIf { context.declares(Manifest.permission.READ_CALL_LOG) }
-        val missing = listOfNotNull(log, Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE).filterNot(::check)
+        val missing = listOfNotNull(log, Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE)
+            .filter { context.declares(it) && !check(it) }
         val ask = ask
         if (missing.isEmpty() || ask == null) return accessThen()
 

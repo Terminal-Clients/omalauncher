@@ -37,6 +37,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
 import java.util.TimeZone
+import dev.omalauncher.system.declares
 import dev.omalauncher.system.hasPermission
 
 class PhoneCalendar(
@@ -54,7 +55,7 @@ class PhoneCalendar(
 
     fun request() {
         recheck()
-        if (granted) return
+        if (granted || !context.declares(Manifest.permission.READ_CALENDAR)) return
         ask?.invoke { recheck() }
     }
 

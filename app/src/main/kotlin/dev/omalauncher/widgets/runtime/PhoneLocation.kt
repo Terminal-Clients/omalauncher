@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import dev.omalauncher.system.declares
 import dev.omalauncher.system.hasPermission
 
 /**
@@ -55,7 +56,7 @@ class PhoneLocation(
 
     fun request() {
         recheck()
-        if (granted) return
+        if (granted || !context.declares(Manifest.permission.ACCESS_COARSE_LOCATION)) return
         ask?.invoke { recheck() }
     }
 
