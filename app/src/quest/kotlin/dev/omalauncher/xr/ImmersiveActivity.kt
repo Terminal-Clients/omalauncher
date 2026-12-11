@@ -3,7 +3,19 @@ package dev.omalauncher.xr
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.OnBackPressedDispatcherOwner
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.core.app.ActivityOptionsCompat
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import com.meta.spatial.compose.ComposeFeature
 import com.meta.spatial.compose.composePanel
 import com.meta.spatial.core.Color4
@@ -41,6 +53,32 @@ class ImmersiveActivity : AppSystemActivity() {
     private val runtime get() = (application as App).runtime
     private val state = LauncherState()
 
+    /**
+     * A Compose panel has a lifecycle owner but no back dispatcher, and the launcher's screens call BackHandler.
+     * Our own registry backs the callbacks; Back pressed on the controller still leaves the scene.
+     */
+    private val backLifecycle =
+        object : LifecycleOwner {
+            val registry = LifecycleRegistry(this)
+            override val lifecycle: Lifecycle get() = registry
+        }
+    private val backOwner =
+        object : OnBackPressedDispatcherOwner, ActivityResultRegistryOwner {
+            override val onBackPressedDispatcher = OnBackPressedDispatcher()
+            override val lifecycle: Lifecycle get() = backLifecycle.lifecycle
+
+            /** The launcher's pickers need a registry; there is no host activity inside the scene, so they no-op. */
+            override val activityResultRegistry =
+                object : ActivityResultRegistry() {
+                    override fun <I, O> onLaunch(
+                        requestCode: Int,
+                        contract: ActivityResultContract<I, O>,
+                        input: I,
+                        options: ActivityOptionsCompat?,
+                    ) = Unit
+                }
+        }
+
     /** Read once: the panel is a texture, and the theme's bitmap is what the launcher itself shows. */
     private val wallpaper: Bitmap? by lazy { runtime.themes.wallpaper?.asAndroidBitmap() }
 
@@ -48,6 +86,7 @@ class ImmersiveActivity : AppSystemActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        backLifecycle.registry.currentState = Lifecycle.State.RESUMED
     }
 
     override fun onSceneReady() {
@@ -115,7 +154,12 @@ class ImmersiveActivity : AppSystemActivity() {
                 }
                 composePanel {
                     setContent {
-                        LauncherRoot(runtime, state)
+                        CompositionLocalProvider(
+                            LocalOnBackPressedDispatcherOwner provides backOwner,
+                            LocalActivityResultRegistryOwner provides backOwner,
+                        ) {
+                            LauncherRoot(runtime, state)
+                        }
                     }
                 }
             },
