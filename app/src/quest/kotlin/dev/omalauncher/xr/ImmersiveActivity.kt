@@ -1,4 +1,4 @@
-package dev.omalauncher.xr
+﻿package dev.omalauncher.xr
 
 import android.graphics.Bitmap
 import android.net.Uri
@@ -25,13 +25,13 @@ import com.meta.spatial.core.SpatialFeature
 import com.meta.spatial.core.Vector3
 import com.meta.spatial.runtime.ReferenceSpace
 import com.meta.spatial.toolkit.AppSystemActivity
+import com.meta.spatial.toolkit.CylinderShapeOptions
 import com.meta.spatial.toolkit.DpDisplayOptions
 import com.meta.spatial.toolkit.Material
 import com.meta.spatial.toolkit.Mesh
 import com.meta.spatial.toolkit.MeshCollision
 import com.meta.spatial.toolkit.Panel
 import com.meta.spatial.toolkit.PanelRegistration
-import com.meta.spatial.toolkit.QuadShapeOptions
 import com.meta.spatial.toolkit.Transform
 import com.meta.spatial.toolkit.UIPanelSettings
 import com.meta.spatial.toolkit.ViewPanelRegistration
@@ -124,11 +124,11 @@ class ImmersiveActivity : AppSystemActivity() {
             ),
         )
 
-        // The wallpaper, hanging 6 m back: wide and tall enough that it fills the view around the launcher panel.
+        // The wallpaper, wrapping the user: a cylinder around the panel rather than a flat screen behind it.
         Entity.create(
             listOf(
                 Panel(R.id.xr_backdrop, MeshCollision.NoCollision),
-                Transform(Pose(Vector3(0f, 1.7f, -6f))),
+                Transform(Pose(Vector3(0f, 1.7f, 0f))),
             ),
         )
 
@@ -149,8 +149,8 @@ class ImmersiveActivity : AppSystemActivity() {
                 dynamicViewCreator = { _, context: android.content.Context -> BackdropView(context, ::wallpaperNow, SCRIM) },
                 settingsCreator = {
                     UIPanelSettings(
-                        shape = QuadShapeOptions(width = 12f, height = 6.75f),
-                        display = DpDisplayOptions(width = 1920f, height = 1080f),
+                        shape = CylinderShapeOptions(radius = RADIUS, width = 2f * Math.PI.toFloat() * RADIUS, height = 8f),
+                        display = DpDisplayOptions(width = 2048f, height = 1024f),
                     )
                 },
             ),
@@ -177,5 +177,8 @@ class ImmersiveActivity : AppSystemActivity() {
     private companion object {
         /** The launcher's own dark backdrop, so the wallpaper reads as a background and not as content. */
         const val SCRIM = 0xFF101116.toInt()
+
+        /** Far enough that the launcher panel reads as a window, close enough to fill the view. */
+        const val RADIUS = 4f
     }
 }
