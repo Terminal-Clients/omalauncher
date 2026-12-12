@@ -15,6 +15,13 @@
         android:name="android.hardware.vr.headtracking"
         android:required="true" />
     <uses-feature android:glEsVersion="0x00030001" />
+    <!-- The system keyboard draws itself over the scene; without these Horizon offers no input method to a panel. -->
+    <uses-feature
+        android:name="com.oculus.feature.VIRTUAL_KEYBOARD"
+        android:required="false" />
+    <uses-feature
+        android:name="oculus.software.overlay_keyboard"
+        android:required="false" />
     <metavr:uses-metavr-sdk
         metavr:minSdkVersion="69"
         metavr:targetSdkVersion="207" />
