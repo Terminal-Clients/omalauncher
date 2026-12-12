@@ -21,11 +21,13 @@ import com.meta.spatial.compose.composePanel
 import com.meta.spatial.core.Color4
 import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose
+import com.meta.spatial.core.Query
 import com.meta.spatial.core.Quaternion
 import com.meta.spatial.core.SpatialFeature
 import com.meta.spatial.core.Vector3
 import com.meta.spatial.runtime.ReferenceSpace
 import com.meta.spatial.toolkit.AppSystemActivity
+import com.meta.spatial.toolkit.AvatarBody
 import com.meta.spatial.toolkit.CylinderShapeOptions
 import com.meta.spatial.toolkit.DpDisplayOptions
 import com.meta.spatial.toolkit.Material
@@ -45,7 +47,9 @@ import dev.omalauncher.ui.home.LauncherState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.atan2
 
 /**
  * The launcher inside its own space instead of a bare Horizon panel: the launcher UI is drawn into a panel in the
@@ -88,6 +92,9 @@ class ImmersiveActivity : AppSystemActivity() {
     private fun wallpaperNow(): Bitmap? =
         SceneWallpaper.decode(runtime.themes.background) ?: runtime.themes.wallpaper?.asAndroidBitmap()
 
+    private var launcherPanel: Entity? = null
+    private var backdropPanel: Entity? = null
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun registerFeatures(): List<SpatialFeature> = listOf(VRFeature(this), ComposeFeature())
@@ -127,33 +134,57 @@ class ImmersiveActivity : AppSystemActivity() {
             ),
         )
 
-        // The wallpaper, wrapping the user: a cylinder around the panel rather than a flat screen behind it.
-        Entity.create(
-            listOf(
-                Panel(R.id.xr_backdrop, MeshCollision.NoCollision),
-                Transform(Pose(Vector3(0f, 1.7f, 0f))),
-            ),
-        )
+        // The wallpaper, wrapping the user: a cylinder around the panel rather than a flat screen behind it. It
+        // follows the head as well, or a user standing outside its radius would see the launcher behind its wall.
+        backdropPanel =
+            Entity.create(
+                listOf(
+                    Panel(R.id.xr_backdrop, MeshCollision.NoCollision),
+                    Transform(Pose(Vector3(0f, 1.7f, 0f))),
+                ),
+            )
 
-        // The launcher itself, in front: the SDK's forward is +z here, and the panel faces back at the user. The same
-        // 500x800 dp the plain 2D panel gets, so its layout does not change. LineTest: the ray has to find it.
-        Entity.create(
-            listOf(
-                Panel(R.id.xr_launcher_panel, MeshCollision.LineTest),
-                Transform(Pose(Vector3(0f, 1.35f, 1.9f), Quaternion(0f, 180f, 0f))),
-            ),
-        )
+        // Two copies of the launcher, to tell which way a panel faces: the right one as-is, the left one turned round.
+        // TEMP until the pointer works; then only one stays.
+        launcherPanel =
+            Entity.create(
+                listOf(
+                    Panel(R.id.xr_launcher_panel, MeshCollision.LineTest),
+                    Transform(Pose(Vector3(0f, 1.5f, -2f), Quaternion(0f, 180f, 0f))),
+                ),
+            )
+        // The scene's own axes are not the user's: put the launcher where the head is and a step in front of it, so
+        // the window is in view whatever way the SDK calls forward.
+        scope.launch {
+            repeat(HEAD_TRIES) {
+                val head = headPose()
+                if (head != null) {
+                    placeInFrontOf(head)
+                    return@launch
+                }
+                delay(HEAD_RETRY_MS)
+            }
+        }
+    }
 
-        // TEMP: a plain mesh next to the panel, to tell "the SDK draws no pointer at all" from "the panel is not
-        // hit". Remove once the pointer works.
-        Entity.fromSphere(
-            0.08f,
-            Transform(Pose(Vector3(0.9f, 1.5f, 1.6f))),
-            Material().apply {
-                baseColor = Color4(1f, 0.25f, 0.25f, 1f)
-                unlit = true
-            },
-        )
+    private fun headPose(): Pose? =
+        Query.where { has(AvatarBody.id) }
+            .eval()
+            .firstOrNull { it.isLocal() }
+            ?.getComponent<AvatarBody>()
+            ?.head
+            ?.getComponent<Transform>()
+            ?.transform
+
+    private fun placeInFrontOf(head: Pose) {
+        val forward = head.forward()
+        val at = head.t.add(forward.times(DISTANCE))
+        val toHead = head.t.sub(at)
+        val yaw = Math.toDegrees(atan2(-toHead.x.toDouble(), -toHead.z.toDouble())).toFloat()
+        launcherPanel?.setComponent(Transform(Pose(at, Quaternion(0f, yaw, 0f))))
+        // The cylinder is centred on the user, so the launcher is always inside it, and turned the same way as the
+        // launcher, so the mural stays where it was before the user moved.
+        backdropPanel?.setComponent(Transform(Pose(head.t, Quaternion(0f, yaw, 0f))))
     }
 
     override fun registerPanels(): List<PanelRegistration> =
@@ -194,5 +225,10 @@ class ImmersiveActivity : AppSystemActivity() {
 
         /** Far enough that the launcher panel reads as a window, close enough to fill the view. */
         const val RADIUS = 4f
+
+        /** Where the launcher hangs from the head, and how long to wait for the head to be tracked. */
+        const val DISTANCE = 2f
+        const val HEAD_TRIES = 40
+        const val HEAD_RETRY_MS = 150L
     }
 }
