@@ -148,6 +148,7 @@ fun SettingsScreen(
                     null
                 },
                 SettingsRow(R.string.settings_permissions, stringResource(R.string.settings_permissions_subtitle), onPermissions),
+                immersiveRow(onDismiss),
                 SettingsRow(R.string.settings_android, stringResource(R.string.settings_android_subtitle)) {
                     context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 },
@@ -169,9 +170,24 @@ private class SettingsRow(
     var menu: (@Composable (close: () -> Unit) -> Unit)? = null
 }
 
+/**
+ * The Quest build only: the immersive activity is looked up by name, so a phone build has no such row. Opens the
+ * scene and closes the settings, because the launcher now lives in the scene.
+ */
 @Composable
-private fun languageRow(): SettingsRow {
+private fun immersiveRow(onOpen: () -> Unit): SettingsRow? {
     val context = LocalContext.current
+    val intent = remember(context) { Intent().setClassName(context.packageName, "dev.omalauncher.xr.ImmersiveActivity") }
+    val available = remember(context) { context.packageManager.resolveActivity(intent, 0) != null }
+    if (!available) return null
+    return SettingsRow(R.string.settings_immersive, stringResource(R.string.settings_immersive_subtitle)) {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        onOpen()
+    }
+}
+
+@Composable
+private fun languageRow(): SettingsRow {    val context = LocalContext.current
     val picked by AppLanguage.language.collectAsState()
     val phone = stringResource(R.string.settings_language_phone)
     val label = { tag: String? -> tag?.let(AppLanguage::name) ?: phone }

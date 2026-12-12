@@ -80,6 +80,9 @@
     <string name="settings_android_subtitle">the phone\'s system settings</string>
     <string name="settings_licenses">licenses</string>
     <string name="settings_licenses_subtitle">open source software in Omalauncher</string>
+    <!-- Quest only: the launcher shown inside its own space, the wallpaper wrapping the window. -->
+    <string name="settings_immersive">immersive</string>
+    <string name="settings_immersive_subtitle">the launcher in its own space, the wallpaper around it</string>
 
     <!-- %1$s is what the running update does, like "upgrading packages". -->
     <string name="settings_system_updating">updating the system: %1$s…</string>
