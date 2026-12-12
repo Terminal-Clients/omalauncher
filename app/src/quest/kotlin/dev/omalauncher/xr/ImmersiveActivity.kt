@@ -2,7 +2,9 @@ package dev.omalauncher.xr
 
 import android.graphics.Bitmap
 import android.net.Uri
+import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.OnBackPressedDispatcherOwner
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -21,7 +23,6 @@ import com.meta.spatial.compose.composePanel
 import com.meta.spatial.core.Color4
 import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose
-import com.meta.spatial.core.Quaternion
 import com.meta.spatial.core.SpatialFeature
 import com.meta.spatial.core.Vector3
 import com.meta.spatial.runtime.ReferenceSpace
@@ -38,9 +39,9 @@ import com.meta.spatial.toolkit.Transform
 import com.meta.spatial.toolkit.UIPanelRenderOptions
 import com.meta.spatial.toolkit.UIPanelSettings
 import com.meta.spatial.toolkit.ViewPanelRegistration
-import com.meta.spatial.toolkit.fromBox
 import com.meta.spatial.vr.VRFeature
 import dev.omalauncher.App
+import dev.omalauncher.MainActivity
 import dev.omalauncher.R
 import dev.omalauncher.ui.home.LauncherRoot
 import dev.omalauncher.ui.home.LauncherState
@@ -130,18 +131,8 @@ class ImmersiveActivity : AppSystemActivity() {
             ),
         )
 
-        // The wallpaper wraps the user: the cylinder turned so its mural faces the same way as the launcher. Without
-        // the turn the mural sits behind the user, which is how the scene looked in the first place.
-        // TEMP: the backdrop is not spawned, to see whether it is the thing hiding the launcher.
-        // Entity.create(
-        //     listOf(
-        //         Panel(R.id.xr_backdrop, MeshCollision.NoCollision),
-        //         Transform(Pose(Vector3(0f, 1.7f, 0f), Quaternion(0f, 180f, 0f))),
-        //     ),
-        // )
-
-        // The wallpaper wraps the user: the cylinder turned so its mural faces the same way as the launcher. Without
-        // the turn the mural sits behind the user, which is how the scene looked in the first place.
+        // The wallpaper wraps the user: a cylinder centred on the scene, its mural on the +z half, the same side as
+        // the launcher.
         Entity.create(
             listOf(
                 Panel(R.id.xr_backdrop, MeshCollision.NoCollision),
@@ -193,6 +184,21 @@ class ImmersiveActivity : AppSystemActivity() {
                 }
             },
         )
+
+    override fun onKeyUp(
+        keyCode: Int,
+        event: KeyEvent?,
+    ): Boolean {
+        // Back leaves the room for the plain panel, the way the user came in.
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            startActivity(
+                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            finish()
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
+    }
 
     private companion object {
         /** The launcher's own dark backdrop, so the wallpaper reads as a background and not as content. */

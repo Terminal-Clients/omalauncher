@@ -209,6 +209,9 @@ class MainActivity : ComponentActivity() {
                     state.openPull(runtime.panelOf(runtime.gestures.swipeDown) ?: return false)
                 }
             KeyEvent.KEYCODE_A -> state.promptRequest = PromptRequest.Type
+            // The immersive room around the launcher exists only in the Quest build; the class is absent elsewhere,
+            // so it is looked up by name rather than imported.
+            KeyEvent.KEYCODE_M -> if (!immersive()) return false
             in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> state.requestedPage = keyCode - KeyEvent.KEYCODE_0
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 val page = runtime.widgets.activePage
@@ -219,5 +222,21 @@ class MainActivity : ComponentActivity() {
             else -> return false
         }
         return true
+    }
+
+    /** Super+M opens the launcher's own room, where the wallpaper wraps the window; it exists in the Quest build only. */
+    private fun immersive(): Boolean {
+        val started =
+            runCatching {
+                startActivity(
+                    Intent()
+                        .setClassName(packageName, "dev.omalauncher.xr.ImmersiveActivity")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+                true
+            }.getOrDefault(false)
+        // One launcher at a time: the scene hosts its own copy of the UI.
+        if (started) finish()
+        return started
     }
 }
