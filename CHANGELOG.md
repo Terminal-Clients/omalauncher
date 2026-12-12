@@ -6,6 +6,20 @@ Dates are when the build was uploaded to Play.
 
 ## Unreleased
 
+## Quest port 2 (fork, versionCode 51) - 2026-12-12
+
+The launcher can leave the Horizon panel for a room of its own, with the wallpaper as a picture on the wall.
+
+- Settings → **immersive** (Quest builds only) or `Super+M`: the launcher opens inside a 10×10 m room, its UI on a
+  panel two metres away, the current wallpaper hanging as a framed picture on the wall behind it. Back returns to
+  the plain panel.
+- The room is built from unlit meshes — floor, ceiling and four walls — because a panel composites as a layer over the
+  whole scene and would hide the launcher.
+- The pointer, clicks and the system keyboard work in the room: the activity is focus-aware and the build declares
+  the virtual keyboard features.
+- The wallpaper is decoded up to 4096 px for the picture instead of reusing the window's own bitmap.
+- `docs/quest/IMMERSIVE.md` records what Horizon OS allows and what it does not (activity panels, head poses, layers).
+
 ## Quest port 1 (fork, versionCode 50) - 2026-12-11
 
 The fork runs Omalauncher on Meta Quest headsets (Horizon OS, Android 14) as a 2D panel app.
