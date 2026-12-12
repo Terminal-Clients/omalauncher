@@ -2,7 +2,6 @@ package dev.omalauncher.xr
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
-import android.net.Uri
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
@@ -21,7 +20,6 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import com.meta.spatial.compose.ComposeFeature
 import com.meta.spatial.compose.composePanel
-import com.meta.spatial.core.Color4
 import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose
 import com.meta.spatial.core.SpatialFeature
@@ -41,6 +39,7 @@ import com.meta.spatial.toolkit.Mesh
 import com.meta.spatial.toolkit.MeshCollision
 import com.meta.spatial.toolkit.Panel
 import com.meta.spatial.toolkit.PanelRegistration
+import com.meta.spatial.toolkit.QuadShapeOptions
 import com.meta.spatial.toolkit.PanelRenderMode
 import com.meta.spatial.toolkit.Transform
 import com.meta.spatial.toolkit.UIPanelRenderOptions
@@ -125,34 +124,24 @@ class ImmersiveActivity : AppSystemActivity() {
             environmentIntensity = 0.3f,
         )
 
-        // Behind everything, so a scene without a wallpaper is not a black void: the runtime's skybox mesh, unlit
-        // and tinted to the launcher's dark backdrop.
-        Entity.create(
-            listOf(
-                Mesh(Uri.parse("mesh://skybox")),
-                Material().apply {
-                    unlit = true
-                    baseColor = Color4(0.07f, 0.07f, 0.09f, 1.0f)
-                },
-                Transform(Pose(Vector3(0f, 0f, 0f))),
-            ),
-        )
+        // The room: four walls, a floor and a ceiling, so the launcher hangs in a place instead of in the void. The
+        // slabs are meshes, not panels: a panel composites as a layer and would hide what is behind it.
+        addPlane(Vector3(-5f, -0.06f, -5f), Vector3(5f, 0f, 5f), FLOOR, "floor")
+        addPlane(Vector3(-5f, ROOM_HEIGHT, -5f), Vector3(5f, ROOM_HEIGHT + 0.06f, 5f), CEILING, "ceiling")
+        addPlane(Vector3(-5.2f, 0f, -5f), Vector3(-5f, ROOM_HEIGHT, 5f), WALL, "wall-left")
+        addPlane(Vector3(5f, 0f, -5f), Vector3(5.2f, ROOM_HEIGHT, 5f), WALL, "wall-right")
+        addPlane(Vector3(-5f, 0f, -5.2f), Vector3(5f, ROOM_HEIGHT, -5f), WALL, "wall-back")
+        addPlane(Vector3(-5f, 0f, 5f), Vector3(5f, ROOM_HEIGHT, 5.2f), WALL, "wall-front")
 
-        // The wallpaper wraps the user: a cylinder centred on the scene, its mural on the +z half, the same side as
-        // the launcher.
+        // The wallpaper as a picture on the front wall, behind the launcher: the room's own light on a dark wall.
         Entity.create(
             listOf(
                 Panel(R.id.xr_backdrop, MeshCollision.NoCollision),
-                Transform(Pose(Vector3(0f, 1.7f, 0f))),
+                Transform(Pose(Vector3(0f, 1.8f, 4.98f))),
             ),
         )
 
-        // The room's floor and ceiling: without them the wallpaper reads as a band in the void rather than as a space.
-        addPlane(Vector3(-15f, -0.06f, -15f), Vector3(15f, 0f, 15f), FLOOR, "floor")
-        addPlane(Vector3(-15f, 5.6f, -15f), Vector3(15f, 5.66f, 15f), CEILING, "ceiling")
-
-        // The launcher sits two metres along +z, the way the SDK calls forward, and needs no turn: a panel's face is
-        // already toward the user on that side.
+        // The launcher floats in front of the picture, the way the SDK's forward points: no turn needed on +z.
         Entity.create(
             listOf(
                 Panel(R.id.xr_launcher_panel, MeshCollision.LineTest),
@@ -162,8 +151,8 @@ class ImmersiveActivity : AppSystemActivity() {
     }
 
     /**
-     * A flat, unlit slab between two corners: the room's floor and ceiling. A mesh rather than a panel, so it takes
-     * part in depth and cannot composite over the launcher.
+     * A flat, unlit slab between two corners: the room's walls, floor and ceiling. A mesh rather than a panel, so it
+     * takes part in depth and cannot composite over the launcher.
      */
     private fun addPlane(
         min: Vector3,
@@ -177,16 +166,17 @@ class ImmersiveActivity : AppSystemActivity() {
         scene.addObject(plane)
     }
 
-    override fun registerPanels(): List<PanelRegistration> =        listOf(
+    override fun registerPanels(): List<PanelRegistration> =
+        listOf(
             ViewPanelRegistration(
                 R.id.xr_backdrop,
-                dynamicViewCreator = { _, context: android.content.Context -> BackdropView(context, ::wallpaperNow, SCRIM) },
+                dynamicViewCreator = { _, context: android.content.Context -> BackdropView(context, ::wallpaperNow) },
                 settingsCreator = {
                     UIPanelSettings(
-                        shape = CylinderShapeOptions(radius = RADIUS, width = 2f * Math.PI.toFloat() * RADIUS, height = 8f),
-                        display = DpDisplayOptions(width = 2048f, height = 1024f),
-                        // A layer composites over the scene and hid the launcher; as a mesh the wallpaper takes part in
-                        // depth like any other object.
+                        shape = QuadShapeOptions(width = PICTURE_WIDTH, height = PICTURE_HEIGHT),
+                        display = DpDisplayOptions(width = 1600f, height = 900f),
+                        // A layer composites over the scene and hid the launcher; as a mesh the picture takes part in
+                        // depth like the walls.
                         rendering = UIPanelRenderOptions(PanelRenderMode.Mesh()),
                     )
                 },
@@ -230,14 +220,14 @@ class ImmersiveActivity : AppSystemActivity() {
     }
 
     private companion object {
-        /** The launcher's own dark backdrop, so the wallpaper reads as a background and not as content. */
-        const val SCRIM = 0xFF101116.toInt()
+        /** The room: 10 m square, 3 m tall, its walls, floor and ceiling in neutrals darker than any wallpaper. */
+        const val ROOM_HEIGHT = 3f
+        const val FLOOR = 0xFF1E2128.toInt()
+        const val CEILING = 0xFF14161B.toInt()
+        const val WALL = 0xFF262A32.toInt()
 
-        /** Far enough that the launcher panel reads as a window, close enough to fill the view. */
-        const val RADIUS = 4f
-
-        /** The room's own colours: darker than any wallpaper, so the picture stays the lit part of the space. */
-        const val FLOOR = 0xFF17181C.toInt()
-        const val CEILING = 0xFF0E0F12.toInt()
+        /** The picture on the front wall, 16:9, from a knee to above the head. */
+        const val PICTURE_WIDTH = 3.6f
+        const val PICTURE_HEIGHT = 2.025f
     }
 }
