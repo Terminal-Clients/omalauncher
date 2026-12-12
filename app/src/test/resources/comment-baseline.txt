@@ -191,9 +191,9 @@
 28 app/src/main/kotlin/dev/omalauncher/widgets/runtime/WidgetInstance.kt
 1 app/src/main/kotlin/dev/omalauncher/widgets/runtime/WsInbox.kt
 1 app/src/play/kotlin/dev/omalauncher/LauncherUpdates.kt
-16 app/src/quest/kotlin/dev/omalauncher/xr/BackdropView.kt
-31 app/src/quest/kotlin/dev/omalauncher/xr/ImmersiveActivity.kt
-8 app/src/quest/kotlin/dev/omalauncher/xr/SceneWallpaper.kt
+9 app/src/quest/kotlin/dev/omalauncher/xr/BackdropView.kt
+33 app/src/quest/kotlin/dev/omalauncher/xr/ImmersiveActivity.kt
+6 app/src/quest/kotlin/dev/omalauncher/xr/SceneWallpaper.kt
 2 app/src/test/kotlin/dev/omalauncher/apps/IconPackTest.kt
 4 app/src/test/kotlin/dev/omalauncher/linux/AgentsTest.kt
 8 app/src/test/kotlin/dev/omalauncher/linux/ComputerLinkTest.kt
