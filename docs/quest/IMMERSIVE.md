@@ -6,8 +6,8 @@ panel stays the default way to open the app.
 
 ## Entering and leaving
 
-- Settings → **immersive** (the row appears only in the Quest build, because the activity is looked up by name).
-- `Super+M` with a keyboard, the key equivalent of that row.
+- Settings → **immersive**. This is the way on a headset: Horizon's own keyboard has no Meta/Super key — only Shift
+  and the usual modifiers — so `Super+M` is reachable only from a physical keyboard that sends the Meta key.
 - **Back** in the scene returns to the plain panel; the scene never drops the user into Home.
 
 The app is a hybrid: the same APK is still a panel app, and the immersive activity is only reached on purpose.
@@ -22,6 +22,9 @@ The app is a hybrid: the same APK is still a panel app, and the immersive activi
   the backdrop was one.
 - The **wallpaper as a picture** on the front wall, 3.6 × 2.025 m, slightly in front of the wall, rendered as a mesh
   for the same reason.
+- A **terminal** beside the launcher, 1.35 × 0.96 m: the same `NativeTerminalView` the separate window activity hosts,
+  bound to a window the room makes itself. It opens with the room, because a headset cannot press `Super+T`; tapping
+  it raises the system keyboard through a `KeyboardSink`, and the room's keys are forwarded to it.
 - No skybox: the room closes the view, so the runtime's environment never shows through.
 
 ## The wallpaper

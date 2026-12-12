@@ -4,7 +4,9 @@ import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.KeyEvent
+import android.widget.FrameLayout
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.OnBackPressedDispatcherOwner
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -49,8 +51,12 @@ import com.meta.spatial.vr.VRFeature
 import dev.omalauncher.App
 import dev.omalauncher.MainActivity
 import dev.omalauncher.R
+import dev.omalauncher.ui.terminal.TerminalColors
+import dev.omalauncher.ui.KeyboardSink
 import dev.omalauncher.ui.home.LauncherRoot
 import dev.omalauncher.ui.home.LauncherState
+import dev.omalauncher.ui.terminal.NativeTerminalView
+import dev.omalauncher.ui.terminal.TerminalWindows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -100,6 +106,10 @@ class ImmersiveActivity : AppSystemActivity() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
+    /** The terminal the room opened, and the view showing it. */
+    private var terminalWindow: TerminalWindows.Window? = null
+    private var terminalView: NativeTerminalView? = null
+
     override fun registerFeatures(): List<SpatialFeature> = listOf(VRFeature(this), ComposeFeature())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -148,6 +158,8 @@ class ImmersiveActivity : AppSystemActivity() {
                 Transform(Pose(Vector3(0f, 1.5f, 2f))),
             ),
         )
+        // The room opens with a terminal beside the launcher: on a headset there is no keyboard to press Super+T on.
+        openTerminal()
     }
 
     /**
@@ -181,6 +193,17 @@ class ImmersiveActivity : AppSystemActivity() {
                     )
                 },
             ),
+            ViewPanelRegistration(
+                R.id.xr_terminal_panel,
+                dynamicViewCreator = { _, context: android.content.Context -> terminalView(context) },
+                settingsCreator = {
+                    UIPanelSettings(
+                        shape = QuadShapeOptions(width = TERMINAL_WIDTH, height = TERMINAL_HEIGHT),
+                        display = DpDisplayOptions(width = 900f, height = 640f),
+                        rendering = UIPanelRenderOptions(PanelRenderMode.Mesh()),
+                    )
+                },
+            ),
             PanelRegistration(R.id.xr_launcher_panel) {
                 config {
                     width = 1.15f
@@ -200,6 +223,73 @@ class ImmersiveActivity : AppSystemActivity() {
                 }
             },
         )
+
+    /**
+     * A terminal in the room: the same [NativeTerminalView] the separate window activity hosts, bound to the session
+     * of the window [openTerminal] made, inside a frame with the sink that opens the system keyboard on a tap РІР‚вЂќ a
+     * headset has no Meta key to send shortcuts from, so a terminal is typed on the keyboard the system shows.
+     */
+    private fun terminalView(context: android.content.Context): android.view.View {
+        val window = terminalWindow
+        val font = runtime.terminalFont
+        val view = NativeTerminalView(context)
+        val sink = KeyboardSink(context, runtime.keyboard)
+        view.emPx = font.emPx(window?.ownSize ?: font.size)
+        view.padPx = font.padPx
+        view.colors = TerminalColors.from(runtime.themes.current?.colors.orEmpty())
+        view.onTap = { if (!sink.showing) sink.show() }
+        view.onGrid = { _, _, _, _ -> startTerminal(view) }
+        window?.session?.let { view.session = it }
+        terminalView = view
+        // Faces are read off the guest's font, which takes a moment; the session starts once they are in.
+        scope.launch {
+            view.faces = runtime.terminalWindows.faces(font.family)
+            startTerminal(view)
+        }
+        // The room's keyboard goes to the terminal, the way the window activity takes it on focus.
+        runtime.keyboard.target = view
+        view.keyboardFocus = true
+        return FrameLayout(context).apply {
+            addView(view, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            addView(sink, FrameLayout.LayoutParams(1, 1))
+        }
+    }
+
+    private fun startTerminal(view: NativeTerminalView) {
+        val window = terminalWindow ?: return
+        if (window.session != null || view.columns == 0) return
+        view.session =
+            runCatching { runtime.terminalWindows.start(window, view.columns, view.rows, view.cellWidth, view.cellHeight) }
+                .getOrNull()
+        if (view.session == null) {
+            Log.w("xr", "can't start the terminal")
+            runtime.terminalWindows.close(window)
+        }
+    }
+
+    /** Super+T in the room opens a terminal beside the launcher, in the scene rather than as a Horizon panel. */
+    private fun openTerminal() {
+        if (terminalWindow != null) return
+        val window = runtime.terminalWindows.add(null, "Terminal", null, runtime.terminalFont.sizeOf(null))
+        terminalWindow = window
+        Entity.create(
+            listOf(
+                Panel(R.id.xr_terminal_panel, MeshCollision.LineTest),
+                Transform(Pose(Vector3(TERMINAL_OFFSET, 1.4f, 2f))),
+            ),
+        )
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.isMetaPressed && event.keyCode == KeyEvent.KEYCODE_T) {
+            openTerminal()
+            return true
+        }
+        // The room's terminal gets the keys the launcher would have sent it.
+        val terminal = terminalView
+        if (terminal != null && event.keyCode != KeyEvent.KEYCODE_BACK && runtime.keyboard.handle(event)) return true
+        return super.dispatchKeyEvent(event)
+    }
 
     // Back leaves the room for the plain panel, the way the user came in. Suppressed rather than routed through a
     // dispatcher: AppSystemActivity is a plain Activity, and Horizon sends the key to the app, not to a window.
@@ -229,5 +319,10 @@ class ImmersiveActivity : AppSystemActivity() {
         /** The picture on the front wall, 16:9, from a knee to above the head. */
         const val PICTURE_WIDTH = 3.6f
         const val PICTURE_HEIGHT = 2.025f
+
+        /** The terminal beside the launcher: 16:10, a step to its left. */
+        const val TERMINAL_WIDTH = 1.35f
+        const val TERMINAL_HEIGHT = 0.96f
+        const val TERMINAL_OFFSET = -1.75f
     }
 }
