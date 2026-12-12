@@ -26,7 +26,13 @@ import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose
 import com.meta.spatial.core.SpatialFeature
 import com.meta.spatial.core.Vector3
+import com.meta.spatial.runtime.AlphaMode
 import com.meta.spatial.runtime.ReferenceSpace
+import com.meta.spatial.runtime.SamplerConfig
+import com.meta.spatial.runtime.SceneMaterial
+import com.meta.spatial.runtime.SceneMesh
+import com.meta.spatial.runtime.SceneObject
+import com.meta.spatial.runtime.SceneTexture
 import com.meta.spatial.toolkit.AppSystemActivity
 import com.meta.spatial.toolkit.CylinderShapeOptions
 import com.meta.spatial.toolkit.DpDisplayOptions
@@ -141,6 +147,10 @@ class ImmersiveActivity : AppSystemActivity() {
             ),
         )
 
+        // The room's floor and ceiling: without them the wallpaper reads as a band in the void rather than as a space.
+        addPlane(Vector3(-15f, -0.06f, -15f), Vector3(15f, 0f, 15f), FLOOR, "floor")
+        addPlane(Vector3(-15f, 5.6f, -15f), Vector3(15f, 5.66f, 15f), CEILING, "ceiling")
+
         // The launcher sits two metres along +z, the way the SDK calls forward, and needs no turn: a panel's face is
         // already toward the user on that side.
         Entity.create(
@@ -151,8 +161,23 @@ class ImmersiveActivity : AppSystemActivity() {
         )
     }
 
-    override fun registerPanels(): List<PanelRegistration> =
-        listOf(
+    /**
+     * A flat, unlit slab between two corners: the room's floor and ceiling. A mesh rather than a panel, so it takes
+     * part in depth and cannot composite over the launcher.
+     */
+    private fun addPlane(
+        min: Vector3,
+        max: Vector3,
+        color: Int,
+        name: String,
+    ) {
+        val pixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }
+        val material = SceneMaterial(SceneTexture(pixel, SamplerConfig()), AlphaMode.OPAQUE, SceneMaterial.UNLIT_SHADER)
+        val plane = SceneObject(scene, SceneMesh.box(min, max, material), name, Entity.create())
+        scene.addObject(plane)
+    }
+
+    override fun registerPanels(): List<PanelRegistration> =        listOf(
             ViewPanelRegistration(
                 R.id.xr_backdrop,
                 dynamicViewCreator = { _, context: android.content.Context -> BackdropView(context, ::wallpaperNow, SCRIM) },
@@ -211,5 +236,8 @@ class ImmersiveActivity : AppSystemActivity() {
         /** Far enough that the launcher panel reads as a window, close enough to fill the view. */
         const val RADIUS = 4f
 
+        /** The room's own colours: darker than any wallpaper, so the picture stays the lit part of the space. */
+        const val FLOOR = 0xFF17181C.toInt()
+        const val CEILING = 0xFF0E0F12.toInt()
     }
 }
