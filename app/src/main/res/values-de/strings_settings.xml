@@ -74,6 +74,8 @@
     <string name="settings_android_subtitle">die systemeinstellungen des smartphones</string>
     <string name="settings_licenses">lizenzen</string>
     <string name="settings_licenses_subtitle">open-source-software in Omalauncher</string>
+    <string name="settings_immersive">immersiv</string>
+    <string name="settings_immersive_subtitle">der Launcher im eigenen Raum, die Tapete um ihn herum</string>
 
     <!-- %1$s is what the running update does, like "upgrading packages". -->
     <string name="settings_system_updating">systemupdate: %1$s…</string>

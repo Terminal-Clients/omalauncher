@@ -71,6 +71,8 @@
     <string name="settings_android_subtitle">les paramètres système du téléphone</string>
     <string name="settings_licenses">licences</string>
     <string name="settings_licenses_subtitle">logiciels open source dans Omalauncher</string>
+    <string name="settings_immersive">immersif</string>
+    <string name="settings_immersive_subtitle">le lanceur dans son propre espace, le fond d\'écran autour</string>
 
     <string name="settings_system_updating">mise à jour du système : %1$s…</string>
     <string name="settings_system_update_failed">une mise à jour du système n’a pas abouti</string>

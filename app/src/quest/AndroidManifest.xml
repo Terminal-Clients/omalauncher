@@ -42,7 +42,8 @@
              starts as a panel; the immersive activity is reached from the launcher itself. -->
         <activity
             android:name="dev.omalauncher.MainActivity"
-            android:allowEmbedded="true">
+            android:allowEmbedded="true"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />

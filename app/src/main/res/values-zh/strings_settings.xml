@@ -69,6 +69,8 @@
     <string name="settings_android_subtitle">手机的系统设置</string>
     <string name="settings_licenses">开源许可</string>
     <string name="settings_licenses_subtitle">Omalauncher 中的开源软件</string>
+    <string name="settings_immersive">沉浸</string>
+    <string name="settings_immersive_subtitle">启动器在自己的空间里，壁纸环绕四周</string>
 
     <string name="settings_system_updating">正在更新系统：%1$s…</string>
     <string name="settings_system_update_failed">系统更新没有完成</string>

@@ -83,6 +83,8 @@
     <string name="settings_android_subtitle">إعدادات نظام الهاتف</string>
     <string name="settings_licenses">التراخيص</string>
     <string name="settings_licenses_subtitle">البرامج مفتوحة المصدر في Omalauncher</string>
+    <string name="settings_immersive">غامر</string>
+    <string name="settings_immersive_subtitle">المشغّل في مساحته الخاصة، الخلفية من حوله</string>
 
     <!-- %1$s is what the running update does, like "upgrading packages". -->
     <string name="settings_system_updating">جارٍ تحديث النظام: ⁨%1$s⁩…</string>

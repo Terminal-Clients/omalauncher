@@ -1,5 +1,6 @@
 package dev.omalauncher.xr
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.net.Uri
 import android.content.Intent
@@ -185,6 +186,9 @@ class ImmersiveActivity : AppSystemActivity() {
             },
         )
 
+    // Back leaves the room for the plain panel, the way the user came in. Suppressed rather than routed through a
+    // dispatcher: AppSystemActivity is a plain Activity, and Horizon sends the key to the app, not to a window.
+    @SuppressLint("GestureBackNavigation")
     override fun onKeyUp(
         keyCode: Int,
         event: KeyEvent?,

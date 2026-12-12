@@ -79,6 +79,8 @@
     <string name="settings_android_subtitle">تنظیمات سیستم تلفن</string>
     <string name="settings_licenses">پروانه‌ها</string>
     <string name="settings_licenses_subtitle">نرم‌افزارهای متن‌باز در Omalauncher</string>
+    <string name="settings_immersive">غوطه‌ور</string>
+    <string name="settings_immersive_subtitle">لانچر در فضای خودش، تصویر زمینه در اطراف</string>
 
     <!-- %1$s is what the running update does, like "upgrading packages". -->
     <string name="settings_system_updating">به‌روزرسانی سیستم: ⁨%1$s⁩…</string>

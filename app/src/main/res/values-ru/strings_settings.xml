@@ -72,6 +72,8 @@
     <string name="settings_android_subtitle">системные настройки телефона</string>
     <string name="settings_licenses">лицензии</string>
     <string name="settings_licenses_subtitle">открытое ПО в Omalauncher</string>
+    <string name="settings_immersive">погружение</string>
+    <string name="settings_immersive_subtitle">лаунчер в своём пространстве, обои вокруг</string>
 
     <string name="settings_system_updating">обновление системы: %1$s…</string>
     <string name="settings_system_update_failed">обновление системы не завершилось</string>

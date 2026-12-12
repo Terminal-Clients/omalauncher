@@ -70,6 +70,8 @@
     <string name="settings_android_subtitle">telefonun sistem ayarları</string>
     <string name="settings_licenses">lisanslar</string>
     <string name="settings_licenses_subtitle">Omalauncher’daki açık kaynak yazılımlar</string>
+    <string name="settings_immersive">sürükleyici</string>
+    <string name="settings_immersive_subtitle">başlatıcı kendi alanında, duvar kağıdı çevresinde</string>
 
     <string name="settings_system_updating">sistem güncelleniyor: %1$s…</string>
     <string name="settings_system_update_failed">bir sistem güncellemesi tamamlanmadı</string>

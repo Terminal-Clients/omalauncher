@@ -69,6 +69,8 @@
     <string name="settings_android_subtitle">setelan sistem ponsel</string>
     <string name="settings_licenses">lisensi</string>
     <string name="settings_licenses_subtitle">perangkat lunak open source di Omalauncher</string>
+    <string name="settings_immersive">imersif</string>
+    <string name="settings_immersive_subtitle">launcher di ruangnya sendiri, wallpaper di sekitarnya</string>
 
     <string name="settings_system_updating">memperbarui sistem: %1$s…</string>
     <string name="settings_system_update_failed">pembaruan sistem tidak selesai</string>

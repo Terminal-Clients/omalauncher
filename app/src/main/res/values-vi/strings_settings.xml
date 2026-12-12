@@ -78,6 +78,8 @@
     <string name="settings_android_subtitle">cài đặt hệ thống của điện thoại</string>
     <string name="settings_licenses">giấy phép</string>
     <string name="settings_licenses_subtitle">phần mềm nguồn mở trong Omalauncher</string>
+    <string name="settings_immersive">đắm chìm</string>
+    <string name="settings_immersive_subtitle">trình khởi chạy trong không gian riêng, hình nền xung quanh</string>
 
     <!-- %1$s is what the running update does, like "upgrading packages". -->
     <string name="settings_system_updating">đang cập nhật hệ thống: %1$s…</string>

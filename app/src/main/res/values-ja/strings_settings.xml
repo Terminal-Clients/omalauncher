@@ -69,6 +69,8 @@
     <string name="settings_android_subtitle">スマートフォンのシステム設定</string>
     <string name="settings_licenses">ライセンス</string>
     <string name="settings_licenses_subtitle">Omalauncher に含まれるオープンソースソフトウェア</string>
+    <string name="settings_immersive">没入</string>
+    <string name="settings_immersive_subtitle">ランチャーが独自の空間に、壁紙が周囲に</string>
 
     <string name="settings_system_updating">システムを更新中：%1$s…</string>
     <string name="settings_system_update_failed">システムアップデートが完了しませんでした</string>
