@@ -33,9 +33,12 @@ import com.meta.spatial.toolkit.Mesh
 import com.meta.spatial.toolkit.MeshCollision
 import com.meta.spatial.toolkit.Panel
 import com.meta.spatial.toolkit.PanelRegistration
+import com.meta.spatial.toolkit.PanelRenderMode
 import com.meta.spatial.toolkit.Transform
+import com.meta.spatial.toolkit.UIPanelRenderOptions
 import com.meta.spatial.toolkit.UIPanelSettings
 import com.meta.spatial.toolkit.ViewPanelRegistration
+import com.meta.spatial.toolkit.fromBox
 import com.meta.spatial.vr.VRFeature
 import dev.omalauncher.App
 import dev.omalauncher.R
@@ -137,12 +140,21 @@ class ImmersiveActivity : AppSystemActivity() {
         //     ),
         // )
 
-        // The launcher: the only placement that was actually on screen, two metres along -z and turned to face the
-        // user. Its size comes from the panel config in registerPanels.
+        // The wallpaper wraps the user: the cylinder turned so its mural faces the same way as the launcher. Without
+        // the turn the mural sits behind the user, which is how the scene looked in the first place.
+        Entity.create(
+            listOf(
+                Panel(R.id.xr_backdrop, MeshCollision.NoCollision),
+                Transform(Pose(Vector3(0f, 1.7f, 0f))),
+            ),
+        )
+
+        // The launcher sits two metres along +z, the way the SDK calls forward, and needs no turn: a panel's face is
+        // already toward the user on that side.
         Entity.create(
             listOf(
                 Panel(R.id.xr_launcher_panel, MeshCollision.LineTest),
-                Transform(Pose(Vector3(0f, 1.5f, -2f), Quaternion(0f, 180f, 0f))),
+                Transform(Pose(Vector3(0f, 1.5f, 2f))),
             ),
         )
     }
@@ -156,6 +168,9 @@ class ImmersiveActivity : AppSystemActivity() {
                     UIPanelSettings(
                         shape = CylinderShapeOptions(radius = RADIUS, width = 2f * Math.PI.toFloat() * RADIUS, height = 8f),
                         display = DpDisplayOptions(width = 2048f, height = 1024f),
+                        // A layer composites over the scene and hid the launcher; as a mesh the wallpaper takes part in
+                        // depth like any other object.
+                        rendering = UIPanelRenderOptions(PanelRenderMode.Mesh()),
                     )
                 },
             ),
