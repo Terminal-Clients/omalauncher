@@ -195,7 +195,19 @@ class ImmersiveActivity : AppSystemActivity() {
             ),
             ViewPanelRegistration(
                 R.id.xr_terminal_panel,
-                dynamicViewCreator = { _, context: android.content.Context -> terminalView(context) },
+                dynamicViewCreator = { _, context: android.content.Context ->
+                    // The panel must show something even if the terminal cannot start, so a failure is visible in the
+                    // room instead of leaving a dark rectangle.
+                    runCatching { terminalView(context) }.getOrElse { error ->
+                        Log.e("xr", "terminal view failed", error)
+                        android.widget.TextView(context).apply {
+                            text = "TERMINAL: ${error.message ?: error.javaClass.simpleName}"
+                            setTextColor(0xFFFF8080.toInt())
+                            textSize = 28f
+                            setBackgroundColor(0xFF302020.toInt())
+                        }
+                    }
+                },
                 settingsCreator = {
                     UIPanelSettings(
                         shape = QuadShapeOptions(width = TERMINAL_WIDTH, height = TERMINAL_HEIGHT),
@@ -226,7 +238,7 @@ class ImmersiveActivity : AppSystemActivity() {
 
     /**
      * A terminal in the room: the same [NativeTerminalView] the separate window activity hosts, bound to the session
-     * of the window [openTerminal] made, inside a frame with the sink that opens the system keyboard on a tap РІР‚вЂќ a
+     * of the window [openTerminal] made, inside a frame with the sink that opens the system keyboard on a tap Р В Р’В Р вЂ™Р’В Р В РІР‚в„ўР вЂ™Р’В Р В Р’В Р Р†Р вЂљРІвЂћСћР В РІР‚в„ўР вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В РІР‚в„ўР вЂ™Р’В Р В Р’В Р В РІР‚В Р В Р’В Р Р†Р вЂљРЎв„ўР В РІР‚в„ўР вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В РІР‚в„ўР вЂ™Р’В Р В Р’В Р Р†Р вЂљРІвЂћСћР В РІР‚в„ўР вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р’В Р Р†Р вЂљР’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р РЋРІвЂћСћР В Р’В Р В Р вЂ№Р В Р вЂ Р Р†Р вЂљРЎвЂєР РЋРЎвЂєР В Р’В Р вЂ™Р’В Р В РІР‚в„ўР вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В РІР‚в„ўР вЂ™Р’В Р В Р’В Р В РІР‚В Р В Р’В Р Р†Р вЂљРЎв„ўР В Р Р‹Р Р†РІР‚С›РЎС›Р В Р’В Р вЂ™Р’В Р В Р’В Р В РІР‚в„–Р В Р’В Р В Р вЂ№Р В Р Р‹Р Р†РІР‚С›РЎС› a
      * headset has no Meta key to send shortcuts from, so a terminal is typed on the keyboard the system shows.
      */
     private fun terminalView(context: android.content.Context): android.view.View {
@@ -270,7 +282,8 @@ class ImmersiveActivity : AppSystemActivity() {
     /** Super+T in the room opens a terminal beside the launcher, in the scene rather than as a Horizon panel. */
     private fun openTerminal() {
         if (terminalWindow != null) return
-        val window = runtime.terminalWindows.add(null, "Terminal", null, runtime.terminalFont.sizeOf(null))
+        // A panel is bigger than a phone window: the font is scaled so the grid stays readable at arm's length.
+        val window = runtime.terminalWindows.add(null, "Terminal", null, runtime.terminalFont.size * SCENE_FONT_SCALE)
         terminalWindow = window
         Entity.create(
             listOf(
@@ -319,6 +332,9 @@ class ImmersiveActivity : AppSystemActivity() {
         /** The picture on the front wall, 16:9, from a knee to above the head. */
         const val PICTURE_WIDTH = 3.6f
         const val PICTURE_HEIGHT = 2.025f
+
+        /** The terminal's font in the room, three times the phone's: 267 columns at arm's length are unreadable. */
+        const val SCENE_FONT_SCALE = 3.0
 
         /** The terminal beside the launcher: 16:10, a step to its left. */
         const val TERMINAL_WIDTH = 1.35f
