@@ -22,7 +22,8 @@
 4 app/src/main/kotlin/dev/omalauncher/LogText.kt
 8 app/src/main/kotlin/dev/omalauncher/MainActivity.kt
 1 app/src/main/kotlin/dev/omalauncher/PinShortcutActivity.kt
-9 app/src/main/kotlin/dev/omalauncher/Runtime.kt
+11 app/src/main/kotlin/dev/omalauncher/Runtime.kt
+8 app/src/main/kotlin/dev/omalauncher/SceneWindows.kt
 3 app/src/main/kotlin/dev/omalauncher/ShareInActivity.kt
 1 app/src/main/kotlin/dev/omalauncher/SpeakNowActivity.kt
 33 app/src/main/kotlin/dev/omalauncher/apps/AndroidApps.kt
@@ -192,7 +193,7 @@
 1 app/src/main/kotlin/dev/omalauncher/widgets/runtime/WsInbox.kt
 1 app/src/play/kotlin/dev/omalauncher/LauncherUpdates.kt
 9 app/src/quest/kotlin/dev/omalauncher/xr/BackdropView.kt
-49 app/src/quest/kotlin/dev/omalauncher/xr/ImmersiveActivity.kt
+52 app/src/quest/kotlin/dev/omalauncher/xr/ImmersiveActivity.kt
 6 app/src/quest/kotlin/dev/omalauncher/xr/SceneWallpaper.kt
 2 app/src/test/kotlin/dev/omalauncher/apps/IconPackTest.kt
 4 app/src/test/kotlin/dev/omalauncher/linux/AgentsTest.kt

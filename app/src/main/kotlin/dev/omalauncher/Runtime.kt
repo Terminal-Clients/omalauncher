@@ -181,6 +181,9 @@ class Runtime(
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e(TAG, "background job failed", e) })
 
     val terminalWindows = TerminalWindows(proot, scope)
+
+    /** The room, when it runs: its terminals are panels in the scene rather than window activities. */
+    var sceneWindows: SceneWindows? = null
     private var started = false
     private var prepared = false
 
@@ -607,6 +610,8 @@ class Runtime(
         if (builtInTerminal) {
             val runs = agent ?: AGENTS.firstOrNull { it.name == name }
             val window = terminalWindows.add(command, name, runs, terminalFont.sizeOf(command))
+            // The room shows windows itself; anywhere else they open as a panel of their own.
+            if (sceneWindows?.roomTerminal(window) == true) return
             openWindowTask(name, runs, "omarchy://${TerminalWindows.HOST}/${window.id}")
             return
         }
