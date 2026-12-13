@@ -6,8 +6,10 @@ panel stays the default way to open the app.
 
 ## Entering and leaving
 
-- Settings → **immersive**. This is the way on a headset: Horizon's own keyboard has no Meta/Super key — only Shift
-  and the usual modifiers — so `Super+M` is reachable only from a physical keyboard that sends the Meta key.
+- Settings → **immersive**. This is the only way on a headset: **there is no Super/Meta key on Quest**, neither on the
+  controllers nor on Horizon's keyboard, which offers Shift and the usual modifiers but no Meta. Every `Super+key`
+  shortcut the launcher has (`Super+T` for a terminal, `Super+D` for the drawer, `Super+M` for this room) therefore
+  works only from a physical keyboard that sends Meta, and anything reachable that way needs a touch path too.
 - **Back** in the scene returns to the plain panel; the scene never drops the user into Home.
 
 The app is a hybrid: the same APK is still a panel app, and the immersive activity is only reached on purpose.
