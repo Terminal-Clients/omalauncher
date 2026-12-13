@@ -623,7 +623,7 @@ class Runtime(
         launch("foot --app-id=$appId${terminalFont.optionFor(appId, command)}$args")
     }
 
-    private val builtInTerminal get() = style.style[Style.TERMINAL_BUILT_IN] && TerminalLibrary.available
+    private val builtInTerminal get() = (sceneWindows != null || style.style[Style.TERMINAL_BUILT_IN]) && TerminalLibrary.available
 
     fun open(shortcut: Shortcut) {
         shortcut.linux?.let { pinned -> launch(linuxApps.apps.firstOrNull { it.id == pinned.id } ?: pinned) }
