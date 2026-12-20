@@ -6,6 +6,18 @@ Dates are when the build was uploaded to Play.
 
 ## Unreleased
 
+## Quest port 3 (fork, versionCode 52) - 2026-12-20
+
+The room gets a working terminal: the launcher's terminals open inside the immersive scene instead of beside it.
+
+- The room opens with a terminal beside the launcher, and a tap on it raises the system keyboard. Text typed
+  through the IME reaches the shell: the terminal view is the keyboard's target while the room is shown.
+- Terminals the launcher opens (from tiles, the prompt bar or agents) are shown in the room through the same
+  scene windows, so `foot` Wayland windows are not started while the room is the host.
+- The room's terminal font is scaled 3× so the grid stays readable on a panel at arm's length: 84 columns
+  instead of 267.
+- A terminal that cannot start shows the error in the panel instead of a dark rectangle.
+
 ## Quest port 2 (fork, versionCode 51) - 2026-12-12
 
 The launcher can leave the Horizon panel for a room of its own, with the wallpaper as a picture on the wall.

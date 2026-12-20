@@ -1,0 +1,1 @@
+1.14.0. Quest: the immersive room now has a working terminal beside the launcher, with the system keyboard and text reaching the shell. Terminals opened from the launcher show up in the room instead of beside it, and the room's terminal font is scaled up for arm's-length reading.
