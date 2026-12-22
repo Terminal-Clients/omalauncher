@@ -8,6 +8,7 @@ Dates are when the build was uploaded to Play.
 
 - Quest: a terminal in the room whose shell exits keeps its last frame dimmed, shows the exit code and starts a new
   session on a tap instead of silently swallowing input.
+- Quest: Enter runs the typed command on the first press, also when the IME is still composing it.
 
 ## Quest port 3 (fork, versionCode 52) - 2026-12-20
 
