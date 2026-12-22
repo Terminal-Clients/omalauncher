@@ -210,9 +210,16 @@ class ImmersiveActivity :
         view.emPx = font.emPx(window.ownSize ?: font.size)
         view.padPx = font.padPx
         view.colors = TerminalColors.from(runtime.themes.current?.colors.orEmpty())
-        view.onTap = { if (!sink.showing) sink.show() }
+        view.onTap = {
+            if (view.endedCode != null) {
+                restartTerminal(view, window)
+            } else if (!sink.showing) {
+                sink.show()
+            }
+        }
         view.onGrid = { _, _, _, _ -> startTerminal(view, window) }
         window.session?.let { view.session = it }
+        window.onEnd = { view.post { view.markEnded(window.session?.exitCode) } }
         // Faces are read off the guest's font, which takes a moment; the session starts once they are in.
         scope.launch {
             view.faces = runtime.terminalWindows.faces(font.family)
@@ -239,6 +246,23 @@ class ImmersiveActivity :
             Log.w("xr", "can't start the terminal")
             runtime.terminalWindows.close(window)
         }
+    }
+
+    private fun restartTerminal(
+        view: NativeTerminalView,
+        window: TerminalWindows.Window,
+    ) {
+        val code = view.endedCode
+        view.clearEnded()
+        view.session = null
+        val restarted =
+            runCatching { runtime.terminalWindows.restart(window, view.columns, view.rows, view.cellWidth, view.cellHeight) }
+                .getOrElse { error ->
+                    Log.w("xr", "can't restart the terminal", error)
+                    null
+                }
+        view.session = restarted
+        if (restarted == null) view.markEnded(code)
     }
 
     /**

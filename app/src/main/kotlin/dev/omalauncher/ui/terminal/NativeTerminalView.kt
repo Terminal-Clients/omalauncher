@@ -113,6 +113,20 @@ class NativeTerminalView(
 
     var onTap: () -> Unit = {}
 
+    var endedCode: Int? = null
+        private set
+
+    fun markEnded(code: Int?) {
+        endedCode = code
+        invalidate()
+    }
+
+    fun clearEnded() {
+        if (endedCode == null) return
+        endedCode = null
+        invalidate()
+    }
+
     var cellWidth = 1
         private set
     var cellHeight = 1
@@ -237,6 +251,28 @@ class NativeTerminalView(
         drawComposing(canvas)
         drawSelectionHandles(canvas)
         drawScrollbar(canvas)
+        drawEnded(canvas)
+    }
+
+    private fun drawEnded(canvas: Canvas) {
+        val code = endedCode ?: return
+        fill.color = 0xC0101010.toInt()
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), fill)
+        val p = paints[0]
+        val align = p.textAlign
+        val size = p.textSize
+        val color = p.color
+        p.textAlign = Paint.Align.CENTER
+        p.color = 0xFFE8E8E8.toInt()
+        val cx = width / 2f
+        val cy = height / 2f
+        p.textSize = size * 1.25f
+        canvas.drawText("Terminal ended (exit $code)", cx, cy - size / 2, p)
+        p.textSize = size
+        canvas.drawText("Tap to start a new one", cx, cy + size, p)
+        p.textAlign = align
+        p.textSize = size
+        p.color = color
     }
 
     private fun newGrid() {

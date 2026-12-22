@@ -59,6 +59,20 @@ class TerminalWindows(
             .guest(proot, window.command, cols, rows, cellWidth, cellHeight, onExit = { main.post { end(window) } })
             .also { window.session = it }
 
+    fun restart(
+        window: Window,
+        cols: Int,
+        rows: Int,
+        cellWidth: Int,
+        cellHeight: Int,
+    ): TerminalSession {
+        window.session?.close()
+        window.session = null
+        window.ended = false
+        open[window.id] = window
+        return start(window, cols, rows, cellWidth, cellHeight)
+    }
+
     private val main = Handler(Looper.getMainLooper())
 
     /** Hangs its terminal up, as closing foot's window does. */

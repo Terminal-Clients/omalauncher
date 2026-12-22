@@ -6,6 +6,9 @@ Dates are when the build was uploaded to Play.
 
 ## Unreleased
 
+- Quest: a terminal in the room whose shell exits keeps its last frame dimmed, shows the exit code and starts a new
+  session on a tap instead of silently swallowing input.
+
 ## Quest port 3 (fork, versionCode 52) - 2026-12-20
 
 The room gets a working terminal: the launcher's terminals open inside the immersive scene instead of beside it.
