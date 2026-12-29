@@ -188,6 +188,7 @@ fun VoiceScreen(
     opens: Int,
     shown: Boolean,
     onExit: () -> Unit,
+    autoListen: Boolean = true,
 ) {
     val context = LocalContext.current
     val session = runtime.voice
@@ -236,7 +237,8 @@ fun VoiceScreen(
         if (context.hasPermission(Manifest.permission.RECORD_AUDIO)) listen() else permission.launch(Manifest.permission.RECORD_AUDIO)
     }
 
-    LaunchedEffect(opens) {
+    LaunchedEffect(opens, autoListen) {
+        if (!autoListen) return@LaunchedEffect
         while (session.phase == Phase.Starting) delay(100)
         if (session.agent != null && canHear && !typing && !speech.listening) talk()
     }

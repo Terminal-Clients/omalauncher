@@ -15,7 +15,9 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.Lifecycle
@@ -49,6 +51,7 @@ import com.meta.spatial.vr.VRFeature
 import dev.omalauncher.App
 import dev.omalauncher.MainActivity
 import dev.omalauncher.R
+import dev.omalauncher.Runtime
 import dev.omalauncher.SceneWindows
 import dev.omalauncher.ui.terminal.TerminalColors
 import dev.omalauncher.ui.KeyboardSink
@@ -56,6 +59,7 @@ import dev.omalauncher.ui.home.LauncherRoot
 import dev.omalauncher.ui.home.LauncherState
 import dev.omalauncher.ui.terminal.NativeTerminalView
 import dev.omalauncher.ui.terminal.TerminalWindows
+import dev.omalauncher.ui.voice.VoiceScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -168,6 +172,12 @@ class ImmersiveActivity :
             listOf(
                 Panel(R.id.xr_launcher_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(0f, 1.5f, 2f))),
+            ),
+        )
+        Entity.create(
+            listOf(
+                Panel(R.id.xr_ai_panel, MeshCollision.LineTest),
+                Transform(Pose(Vector3(AI_PANEL_X, AI_PANEL_Y, 2f))),
             ),
         )
         // A headset cannot press Super+T, so the room opens with a terminal beside the launcher.
@@ -342,6 +352,24 @@ class ImmersiveActivity :
                     }
                 }
             },
+            PanelRegistration(R.id.xr_ai_panel) {
+                config {
+                    width = AI_PANEL_WIDTH
+                    height = AI_PANEL_HEIGHT
+                    layoutWidthInDp = 500f
+                    layoutHeightInDp = 480f
+                }
+                composePanel {
+                    setContent {
+                        CompositionLocalProvider(
+                            LocalOnBackPressedDispatcherOwner provides backOwner,
+                            LocalActivityResultRegistryOwner provides backOwner,
+                        ) {
+                            RoomAiPanel(runtime)
+                        }
+                    }
+                }
+            },
         )
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -387,5 +415,20 @@ class ImmersiveActivity :
         const val TERMINAL_OFFSET = -1.75f
         const val TERMINAL_GAP = 0.15f
 
+        const val AI_PANEL_WIDTH = 1.35f
+        const val AI_PANEL_HEIGHT = 1.3f
+        const val AI_PANEL_X = 1.6f
+        const val AI_PANEL_Y = 1.4f
     }
+}
+
+@Composable
+private fun RoomAiPanel(runtime: Runtime) {
+    val session = runtime.voice
+    DisposableEffect(session) {
+        session.openedAnew(null)
+        session.opened()
+        onDispose { session.closed() }
+    }
+    VoiceScreen(runtime, opens = 0, shown = true, onExit = {}, autoListen = false)
 }
