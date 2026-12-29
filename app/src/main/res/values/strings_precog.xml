@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="precog_title">Precog</string>
+    <string name="precog_empty">tap ↻ to scan your memory</string>
+</resources>

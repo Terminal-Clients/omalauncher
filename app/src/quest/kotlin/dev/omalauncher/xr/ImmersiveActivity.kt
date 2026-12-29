@@ -58,6 +58,7 @@ import dev.omalauncher.ui.KeyboardSink
 import dev.omalauncher.ui.home.LauncherRoot
 import dev.omalauncher.ui.home.LauncherState
 import dev.omalauncher.ui.memory.MemoryPanel
+import dev.omalauncher.ui.memory.PrecogPanel
 import dev.omalauncher.ui.terminal.NativeTerminalView
 import dev.omalauncher.ui.terminal.TerminalWindows
 import dev.omalauncher.ui.voice.VoiceScreen
@@ -185,6 +186,12 @@ class ImmersiveActivity :
             listOf(
                 Panel(R.id.xr_memory_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(MEMORY_PANEL_X, MEMORY_PANEL_Y, 2f))),
+            ),
+        )
+        Entity.create(
+            listOf(
+                Panel(R.id.xr_precog_panel, MeshCollision.LineTest),
+                Transform(Pose(Vector3(PRECOG_PANEL_X, PRECOG_PANEL_Y, 2f))),
             ),
         )
         // A headset cannot press Super+T, so the room opens with a terminal beside the launcher.
@@ -363,7 +370,7 @@ class ImmersiveActivity :
                 config {
                     width = AI_PANEL_WIDTH
                     height = AI_PANEL_HEIGHT
-                    layoutWidthInDp = 500f
+                    layoutWidthInDp = 425f
                     layoutHeightInDp = 480f
                 }
                 composePanel {
@@ -381,12 +388,25 @@ class ImmersiveActivity :
                 config {
                     width = MEMORY_PANEL_WIDTH
                     height = MEMORY_PANEL_HEIGHT
-                    layoutWidthInDp = 500f
+                    layoutWidthInDp = 425f
                     layoutHeightInDp = 480f
                 }
                 composePanel {
                     setContent {
                         MemoryPanel()
+                    }
+                }
+            },
+            PanelRegistration(R.id.xr_precog_panel) {
+                config {
+                    width = PRECOG_PANEL_WIDTH
+                    height = PRECOG_PANEL_HEIGHT
+                    layoutWidthInDp = 425f
+                    layoutHeightInDp = 480f
+                }
+                composePanel {
+                    setContent {
+                        PrecogPanel(runtime)
                     }
                 }
             },
@@ -435,15 +455,20 @@ class ImmersiveActivity :
         const val TERMINAL_OFFSET = -1.75f
         const val TERMINAL_GAP = 0.15f
 
-        const val AI_PANEL_WIDTH = 1.35f
+        const val AI_PANEL_WIDTH = 1.15f
         const val AI_PANEL_HEIGHT = 1.3f
-        const val AI_PANEL_X = 1.6f
+        const val AI_PANEL_X = 1.5f
         const val AI_PANEL_Y = 1.4f
 
-        const val MEMORY_PANEL_WIDTH = 1.35f
+        const val MEMORY_PANEL_WIDTH = 1.15f
         const val MEMORY_PANEL_HEIGHT = 1.3f
-        const val MEMORY_PANEL_X = 3.1f
+        const val MEMORY_PANEL_X = 2.8f
         const val MEMORY_PANEL_Y = 1.4f
+
+        const val PRECOG_PANEL_WIDTH = 1.15f
+        const val PRECOG_PANEL_HEIGHT = 1.3f
+        const val PRECOG_PANEL_X = 4.1f
+        const val PRECOG_PANEL_Y = 1.4f
     }
 }
 
