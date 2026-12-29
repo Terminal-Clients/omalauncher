@@ -5,4 +5,5 @@
     <string name="memory_note">یادداشت برای به‌خاطر سپردن</string>
     <string name="memory_remember">به خاطر بسپار</string>
     <string name="memory_empty">هنوز یادداشتی نیست</string>
+    <string name="memory_related">مرتبط</string>
 </resources>

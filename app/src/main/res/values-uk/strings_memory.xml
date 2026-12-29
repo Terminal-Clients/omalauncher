@@ -5,4 +5,5 @@
     <string name="memory_note">нотатка для пам\'яті</string>
     <string name="memory_remember">запам\'ятати</string>
     <string name="memory_empty">нотаток ще немає</string>
+    <string name="memory_related">пов\'язано</string>
 </resources>

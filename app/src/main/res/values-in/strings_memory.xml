@@ -5,4 +5,5 @@
     <string name="memory_note">catatan untuk diingat</string>
     <string name="memory_remember">ingat</string>
     <string name="memory_empty">belum ada catatan</string>
+    <string name="memory_related">terkait</string>
 </resources>

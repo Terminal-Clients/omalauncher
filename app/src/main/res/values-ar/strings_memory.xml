@@ -5,4 +5,5 @@
     <string name="memory_note">ملاحظة للتذكر</string>
     <string name="memory_remember">تذكر</string>
     <string name="memory_empty">لا ملاحظات بعد</string>
+    <string name="memory_related">مرتبط</string>
 </resources>

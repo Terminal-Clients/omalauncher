@@ -5,4 +5,5 @@
     <string name="memory_note">notiz zum merken</string>
     <string name="memory_remember">merken</string>
     <string name="memory_empty">noch keine notizen</string>
+    <string name="memory_related">verbunden</string>
 </resources>

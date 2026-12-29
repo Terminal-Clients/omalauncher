@@ -54,6 +54,20 @@ class MemoryStoreTest {
         }
     }
 
+    @Test fun linksNotesBySharedWords() {
+        val (memory, root) = store()
+        try {
+            val first = memory.add("deploy release notes for quest headset", now = 1000)
+            val second = memory.add("quest headset release plan", now = 2000)
+            val third = memory.add("shopping list", now = 3000)
+            val related = MemoryLinks.related(memory.list(), first)
+            assertEquals(listOf(second.id), related.map { it.id })
+            assertFalse(related.map { it.id }.contains(third.id))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
     @Test fun savesTextFileAndRejectsBinary() {
         val (memory, root) = store()
         try {

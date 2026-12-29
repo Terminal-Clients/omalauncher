@@ -5,4 +5,5 @@
     <string name="memory_note">ghi chú cần nhớ</string>
     <string name="memory_remember">ghi nhớ</string>
     <string name="memory_empty">chưa có ghi chú</string>
+    <string name="memory_related">liên quan</string>
 </resources>

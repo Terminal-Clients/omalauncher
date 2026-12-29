@@ -5,4 +5,5 @@
     <string name="memory_note">hatırlanacak not</string>
     <string name="memory_remember">hatırla</string>
     <string name="memory_empty">henüz not yok</string>
+    <string name="memory_related">ilişkili</string>
 </resources>

@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.omalauncher.R
 import dev.omalauncher.storage.LauncherData
+import dev.omalauncher.storage.MemoryLinks
 import dev.omalauncher.storage.MemoryStore
 import dev.omalauncher.ui.LauncherStyle
 import dev.omalauncher.ui.Mono
@@ -56,6 +57,7 @@ fun MemoryPanel(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().background(Palette.background).safeDrawingPadding().padding(10.dp)) {
         val open = selected
         if (open != null) {
+            val related = remember(open.id, revision) { MemoryLinks.related(store.list(), open) }
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     BasicText(
@@ -74,6 +76,32 @@ fun MemoryPanel(modifier: Modifier = Modifier) {
                 Spacer(Modifier.height(8.dp))
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     BasicText(open.text, style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Body))
+                    if (related.isNotEmpty()) {
+                        Spacer(Modifier.height(12.dp))
+                        BasicText(
+                            stringResource(R.string.memory_related),
+                            style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        for (entry in related) {
+                            Column(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 6.dp)
+                                    .clip(LauncherStyle.shape(8.dp))
+                                    .background(Palette.surface)
+                                    .clickable { selected = entry }
+                                    .padding(8.dp),
+                            ) {
+                                BasicText(
+                                    entry.title,
+                                    style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Item),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         } else {

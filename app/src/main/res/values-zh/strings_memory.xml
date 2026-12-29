@@ -5,4 +5,5 @@
     <string name="memory_note">要记住的笔记</string>
     <string name="memory_remember">记住</string>
     <string name="memory_empty">还没有笔记</string>
+    <string name="memory_related">相关</string>
 </resources>
