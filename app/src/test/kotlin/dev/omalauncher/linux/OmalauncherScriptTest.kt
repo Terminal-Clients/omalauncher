@@ -152,6 +152,25 @@ class OmalauncherScriptTest {
         assertEquals("nothing went to the launcher", null, received)
     }
 
+    @Test fun memoryCommandsPassThrough() {
+        File(dir, "note.txt").writeText("note")
+        assertEquals(0, run("memory", "add", "buy milk").code)
+        assertEquals(listOf("memory", "add", "buy milk"), received)
+        assertEquals(0, run("memory", "add-file", "note.txt").code)
+        assertEquals(listOf("memory", "add-file", File(dir, "note.txt").path), received)
+        assertEquals(0, run("memory", "search", "milk").code)
+        assertEquals(listOf("memory", "search", "milk"), received)
+        assertEquals(0, run("memory", "list").code)
+        assertEquals(listOf("memory", "list"), received)
+        assertEquals(0, run("memory", "get", "123-note").code)
+        assertEquals(listOf("memory", "get", "123-note"), received)
+        assertEquals(0, run("memory", "delete", "123-note").code)
+        assertEquals(listOf("memory", "delete", "123-note"), received)
+        for (args in listOf(arrayOf("memory"), arrayOf("memory", "add"), arrayOf("memory", "list", "x"), arrayOf("memory", "nope"))) {
+            assertEquals(args.joinToString(" "), 2, run(*args).code)
+        }
+    }
+
     @Test fun answersBecomeExitCodes() {
         for ((reply, code) in listOf("ok\n[1,2]" to 0, "usage: days: 1 to 366" to 2, "denied: not allowed" to 3, "error: no AirPods connected" to 1)) {
             answer = { reply }

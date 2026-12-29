@@ -17,8 +17,9 @@ it's installed. Removing Linux deletes `files/arch` only.
 
 Launcher data that the guest also uses lives outside the rootfs and is bound
 into it by proot (`storage/LauncherData.kt`), so installing or removing Linux
-never touches it: `files/omarchy` is `~/.local/share/omarchy` and
-`files/widgets` is `~/.config/omalauncher/widgets`.
+never touches it: `files/omarchy` is `~/.local/share/omarchy`,
+`files/widgets` is `~/.config/omalauncher/widgets` and `files/memory` is
+`~/.local/share/omalauncher/memory` (the `omalauncher memory` notes).
 
 ## Source layout
 

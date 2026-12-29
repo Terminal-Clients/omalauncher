@@ -5,6 +5,8 @@ import android.os.FileObserver
 import android.util.Log
 import androidx.annotation.AnyThread
 import dev.omalauncher.BuildConfig
+import dev.omalauncher.storage.LauncherData
+import dev.omalauncher.storage.MemoryStore
 import dev.omalauncher.storage.PhoneFolders
 import dev.omalauncher.PickActivity
 import dev.omalauncher.R
@@ -66,6 +68,7 @@ class PhoneBridge(
 ) {
     private val inbox = File(proot.runtimeDir, "phone")
     private var observer: FileObserver? = null
+    private val memoryStore by lazy { MemoryStore(LauncherData.memoryDir(context)) }
 
     fun managed(): List<Managed> {
         val bin = File(proot.rootfs, "usr/local/bin")
@@ -111,6 +114,7 @@ class PhoneBridge(
                     "notify" -> notify(args.getOrNull(1).orEmpty(), args.getOrNull(2)?.takeIf { it.isNotEmpty() })
                     "airpods" -> airpods(args.getOrNull(1)?.takeIf { it.isNotEmpty() }, args.getOrNull(2))
                     "folders" -> withContext(Dispatchers.IO) { folders() }
+                    "memory" -> withContext(Dispatchers.IO) { memory(args.drop(1)) }
                     "ls" -> withContext(Dispatchers.IO) { ls(args.getOrNull(1).orEmpty()) }
                     "get" -> withContext(Dispatchers.IO) { get(args.drop(1)) }
                     "put" -> withContext(Dispatchers.IO) { put(args.drop(1)) }
@@ -188,6 +192,56 @@ class PhoneBridge(
             Answer.Error("share: no app to share with")
         }
     }
+
+    private fun memory(args: List<String>): Answer {
+        val sub = args.firstOrNull() ?: return Answer.Usage("memory: add, add-file, search, list, get or delete")
+        return when (sub) {
+            "add" -> {
+                val text = args.drop(1).joinToString(" ").trim()
+                if (text.isEmpty()) return Answer.Usage("memory add <text>")
+                Answer.Ok(entryJson(memoryStore.add(text)))
+            }
+            "add-file" -> {
+                val path = args.getOrNull(1) ?: return Answer.Usage("memory add-file <file>")
+                val file = proot.guestFile(path)?.takeIf { it.isFile } ?: return Answer.Error("memory: no $path")
+                runCatching { memoryStore.addFile(file.name, file.readBytes()) }.fold(
+                    { Answer.Ok(entryJson(it)) },
+                    { Answer.Error("memory: ${it.message}") },
+                )
+            }
+            "search" -> {
+                val query = args.drop(1).joinToString(" ").trim()
+                if (query.isEmpty()) return Answer.Usage("memory search <query>")
+                Answer.Ok(
+                    Lst(
+                        memoryStore.search(query).map {
+                            Obj(
+                                mapOf(
+                                    "id" to Str(it.entry.id),
+                                    "title" to Str(it.entry.title),
+                                    "snippet" to Str(it.snippet),
+                                    "updated" to Num(it.entry.updated.toDouble()),
+                                ),
+                            )
+                        },
+                    ),
+                )
+            }
+            "list" -> Answer.Ok(Lst(memoryStore.list().map(::entryJson)))
+            "get" -> {
+                val id = args.getOrNull(1) ?: return Answer.Usage("memory get <id>")
+                val text = memoryStore.get(id) ?: return Answer.Error("memory: no $id")
+                Answer.Ok(Obj(mapOf("id" to Str(id), "text" to Str(text))))
+            }
+            "delete" -> {
+                val id = args.getOrNull(1) ?: return Answer.Usage("memory delete <id>")
+                if (!memoryStore.delete(id)) Answer.Error("memory: no $id") else Answer.Ok(null)
+            }
+            else -> Answer.Usage("unknown memory command '$sub'")
+        }
+    }
+
+    private fun entryJson(entry: MemoryStore.Entry): Obj = Obj(mapOf("id" to Str(entry.id), "title" to Str(entry.title), "updated" to Num(entry.updated.toDouble())))
 
     private fun folders(): Answer = Answer.Ok(Lst(folders.folders().map { Obj(mapOf("name" to Str(it.name))) }))
 
@@ -309,7 +363,7 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "memory", "devices", "version")
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
         const val LOCATION_MS = 10_000L

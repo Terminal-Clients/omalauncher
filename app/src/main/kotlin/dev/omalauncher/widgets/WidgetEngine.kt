@@ -1146,6 +1146,15 @@ class WidgetEngine(
             know while away, such as a long task being done; `omalauncher share <file>...` opens Android's share sheet for files, to send them on
             with an app the user picks. `omalauncher version` prints the launcher's version and the commands it has.
 
+            ## Memory
+
+            The user's personal memory is in ~/.local/share/omalauncher/memory, also reachable as `omalauncher memory`:
+            `omalauncher memory add <text>` saves a note, `omalauncher memory add-file <file>` saves a text file,
+            `omalauncher memory search <query>` finds entries, `omalauncher memory list` lists them, `omalauncher memory get <id>`
+            reads one and `omalauncher memory delete <id>` removes one. When the user asks to remember something, save it
+            there; when a question can be answered from their notes, search memory first and cite the entry id. Keep
+            secrets out of memory.
+
             ## Other devices
 
             Connected devices (the user's other phones and Omarchy computers with the Omalauncher plugin) keep widgets,

@@ -45,6 +45,19 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   files from anywhere on the phone (Download
                                   too); copies them into dir (~/Downloads) and
                                   prints their paths
+       omalauncher memory add <text>
+                                  saves a note in the user's memory; prints
+                                  {id, title, updated}
+       omalauncher memory add-file <file>
+                                  saves a text file from Linux or /sdcard; prints
+                                  the entry
+       omalauncher memory search <query>
+                                  searches memory: [{id, title, snippet, updated}]
+       omalauncher memory list     memory entries, newest first
+       omalauncher memory get <id>
+                                  one entry's text
+       omalauncher memory delete <id>
+                                  deletes an entry; prints nothing
        omalauncher devices        the connected devices (other phones, Omarchy
                                   computers), both ways: [{id, name, follows,
                                   theme, background, widgets}]; follows is "this
@@ -149,6 +162,23 @@ case $1 in
   pick)
     [ $# -le 2 ] || usage
     [ $# -eq 1 ] || set -- pick "$(absolute "$2")"
+    ;;
+  memory)
+    [ $# -ge 2 ] || usage
+    if [ "$2" = add ]; then
+      [ $# -ge 3 ] || usage
+    elif [ "$2" = add-file ]; then
+      [ $# -eq 3 ] || usage
+      set -- memory add-file "$(absolute "$3")"
+    elif [ "$2" = search ]; then
+      [ $# -ge 3 ] || usage
+    elif [ "$2" = list ]; then
+      [ $# -eq 2 ] || usage
+    elif [ "$2" = get ] || [ "$2" = delete ]; then
+      [ $# -eq 3 ] || usage
+    else
+      usage
+    fi
     ;;
   devices) [ $# -le 5 ] || usage ;;
   # A linked computer's request, from omalauncher-link (ComputerLink.kt); not for agents, so not in the usage.
