@@ -16,26 +16,38 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
+import dev.omalauncher.storage.LauncherData
+import dev.omalauncher.storage.MemoryStore
 import dev.omalauncher.ui.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.TextSize
+import kotlinx.coroutines.launch
 
 @Composable
 fun PrecogPanel(
     runtime: Runtime,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val store = remember { MemoryStore(LauncherData.memoryDir(context)) }
+    val scope = rememberCoroutineScope()
+    var scanning by remember { mutableStateOf(false) }
     val session = runtime.voice
-    val busy = session.busy
+    val busy = session.busy || scanning
     val text =
         if (session.reply.isNotBlank()) {
             session.reply
@@ -63,8 +75,14 @@ fun PrecogPanel(
                     Modifier
                         .clip(LauncherStyle.shape(8.dp))
                         .clickable(enabled = !busy) {
-                            session.hush()
-                            session.ask(PRECOG_PROMPT)
+                            scanning = true
+                            scope.launch {
+                                session.hush()
+                                val digest = runCatching { PrecogDigest.build(context, runtime, store) }.getOrDefault("")
+                                if (session.agent == null) session.wake()
+                                if (session.agent != null) session.ask("$PRECOG_PROMPT\n\nContext:\n$digest")
+                                scanning = false
+                            }
                         }.padding(horizontal = 8.dp, vertical = 4.dp),
                     style = Mono.copy(color = Palette.muted, fontSize = TextSize.Title),
                 )
@@ -95,6 +113,6 @@ fun PrecogPanel(
 }
 
 private const val PRECOG_PROMPT =
-    "Precog: scan the user's personal memory with `omalauncher memory list` and `omalauncher memory search` when needed, " +
-        "then reply with 3 to 5 short, actionable cards separated by new lines, each starting with \"- \": what matters " +
-        "now, what is coming next and anything at risk. No preamble, no questions, reply in the user's language."
+    "Precog: using the context below (the user's personal memory, recent files, phone folders and calendar), reply " +
+        "with 3 to 5 short, actionable cards separated by new lines, each starting with \"- \": what matters now, " +
+        "what is coming next and anything at risk. No preamble, no questions, reply in the user's language."
