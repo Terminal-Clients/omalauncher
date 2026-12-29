@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_title">メモリー</string>
+    <string name="memory_search">メモリーを検索</string>
+    <string name="memory_note">覚えるメモ</string>
+    <string name="memory_remember">覚える</string>
+    <string name="memory_empty">まだメモはありません</string>
+</resources>

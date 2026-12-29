@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_title">记忆</string>
+    <string name="memory_search">搜索记忆</string>
+    <string name="memory_note">要记住的笔记</string>
+    <string name="memory_remember">记住</string>
+    <string name="memory_empty">还没有笔记</string>
+</resources>

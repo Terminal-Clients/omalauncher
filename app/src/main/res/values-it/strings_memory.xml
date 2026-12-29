@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_title">memoria</string>
+    <string name="memory_search">cerca nella memoria</string>
+    <string name="memory_note">nota da ricordare</string>
+    <string name="memory_remember">ricorda</string>
+    <string name="memory_empty">nessuna nota ancora</string>
+</resources>

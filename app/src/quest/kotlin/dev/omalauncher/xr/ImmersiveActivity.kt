@@ -57,6 +57,7 @@ import dev.omalauncher.ui.terminal.TerminalColors
 import dev.omalauncher.ui.KeyboardSink
 import dev.omalauncher.ui.home.LauncherRoot
 import dev.omalauncher.ui.home.LauncherState
+import dev.omalauncher.ui.memory.MemoryPanel
 import dev.omalauncher.ui.terminal.NativeTerminalView
 import dev.omalauncher.ui.terminal.TerminalWindows
 import dev.omalauncher.ui.voice.VoiceScreen
@@ -178,6 +179,12 @@ class ImmersiveActivity :
             listOf(
                 Panel(R.id.xr_ai_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(AI_PANEL_X, AI_PANEL_Y, 2f))),
+            ),
+        )
+        Entity.create(
+            listOf(
+                Panel(R.id.xr_memory_panel, MeshCollision.LineTest),
+                Transform(Pose(Vector3(MEMORY_PANEL_X, MEMORY_PANEL_Y, 2f))),
             ),
         )
         // A headset cannot press Super+T, so the room opens with a terminal beside the launcher.
@@ -370,6 +377,19 @@ class ImmersiveActivity :
                     }
                 }
             },
+            PanelRegistration(R.id.xr_memory_panel) {
+                config {
+                    width = MEMORY_PANEL_WIDTH
+                    height = MEMORY_PANEL_HEIGHT
+                    layoutWidthInDp = 500f
+                    layoutHeightInDp = 480f
+                }
+                composePanel {
+                    setContent {
+                        MemoryPanel()
+                    }
+                }
+            },
         )
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -419,6 +439,11 @@ class ImmersiveActivity :
         const val AI_PANEL_HEIGHT = 1.3f
         const val AI_PANEL_X = 1.6f
         const val AI_PANEL_Y = 1.4f
+
+        const val MEMORY_PANEL_WIDTH = 1.35f
+        const val MEMORY_PANEL_HEIGHT = 1.3f
+        const val MEMORY_PANEL_X = 3.1f
+        const val MEMORY_PANEL_Y = 1.4f
     }
 }
 

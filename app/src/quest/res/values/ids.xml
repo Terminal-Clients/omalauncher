@@ -4,4 +4,5 @@
     <item name="xr_terminal_panel" type="id" />
     <item name="xr_backdrop" type="id" />
     <item name="xr_ai_panel" type="id" />
+    <item name="xr_memory_panel" type="id" />
 </resources>

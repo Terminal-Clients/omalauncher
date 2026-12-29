@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_title">حافظه</string>
+    <string name="memory_search">جستجوی حافظه</string>
+    <string name="memory_note">یادداشت برای به‌خاطر سپردن</string>
+    <string name="memory_remember">به خاطر بسپار</string>
+    <string name="memory_empty">هنوز یادداشتی نیست</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_title">Пам\'ять</string>
+    <string name="memory_search">пошук у пам\'яті</string>
+    <string name="memory_note">нотатка для пам\'яті</string>
+    <string name="memory_remember">запам\'ятати</string>
+    <string name="memory_empty">нотаток ще немає</string>
+</resources>

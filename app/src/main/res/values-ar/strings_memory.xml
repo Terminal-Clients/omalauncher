@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_title">الذاكرة</string>
+    <string name="memory_search">البحث في الذاكرة</string>
+    <string name="memory_note">ملاحظة للتذكر</string>
+    <string name="memory_remember">تذكر</string>
+    <string name="memory_empty">لا ملاحظات بعد</string>
+</resources>

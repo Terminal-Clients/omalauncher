@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_title">memori</string>
+    <string name="memory_search">cari di memori</string>
+    <string name="memory_note">catatan untuk diingat</string>
+    <string name="memory_remember">ingat</string>
+    <string name="memory_empty">belum ada catatan</string>
+</resources>
