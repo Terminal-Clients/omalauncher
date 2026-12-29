@@ -38,6 +38,7 @@ import com.meta.spatial.runtime.SceneObject
 import com.meta.spatial.runtime.SceneTexture
 import com.meta.spatial.toolkit.AppSystemActivity
 import com.meta.spatial.toolkit.DpDisplayOptions
+import com.meta.spatial.toolkit.Grabbable
 import com.meta.spatial.toolkit.MeshCollision
 import com.meta.spatial.toolkit.Panel
 import com.meta.spatial.toolkit.PanelRegistration
@@ -174,24 +175,28 @@ class ImmersiveActivity :
             listOf(
                 Panel(R.id.xr_launcher_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(0f, 1.5f, 2f))),
+                Grabbable(),
             ),
         )
         Entity.create(
             listOf(
                 Panel(R.id.xr_ai_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(AI_PANEL_X, AI_PANEL_Y, 2f))),
+                Grabbable(),
             ),
         )
         Entity.create(
             listOf(
                 Panel(R.id.xr_memory_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(MEMORY_PANEL_X, MEMORY_PANEL_Y, 2f))),
+                Grabbable(),
             ),
         )
         Entity.create(
             listOf(
                 Panel(R.id.xr_precog_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(PRECOG_PANEL_X, PRECOG_PANEL_Y, 2f))),
+                Grabbable(),
             ),
         )
         // A headset cannot press Super+T, so the room opens with a terminal beside the launcher.
@@ -211,6 +216,7 @@ class ImmersiveActivity :
             listOf(
                 Panel(R.id.xr_terminal_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(TERMINAL_OFFSET - index * (TERMINAL_WIDTH + TERMINAL_GAP), 1.4f, 2f))),
+                Grabbable(),
             ),
         )
         return true
