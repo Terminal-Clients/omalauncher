@@ -1,0 +1,1 @@
+1.14.0. Quest: the room's terminal shows the exit code when its shell ends and starts a new session on a tap; Enter runs the typed command on the first press.

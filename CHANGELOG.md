@@ -6,9 +6,15 @@ Dates are when the build was uploaded to Play.
 
 ## Unreleased
 
-- Quest: a terminal in the room whose shell exits keeps its last frame dimmed, shows the exit code and starts a new
-  session on a tap instead of silently swallowing input.
-- Quest: Enter runs the typed command on the first press, also when the IME is still composing it.
+## Quest port 4 (fork, versionCode 53) - 2026-12-29
+
+The room's terminal says when its shell ended and starts another on a tap; Enter runs a typed command on the first
+press.
+
+- A terminal whose shell exits keeps its last frame dimmed, shows the exit code and starts a new session on a tap
+  instead of silently swallowing input.
+- Enter sends the composer's pending text before the key, so the command runs on one press also when the IME is
+  still composing it.
 
 ## Quest port 3 (fork, versionCode 52) - 2026-12-20
 
