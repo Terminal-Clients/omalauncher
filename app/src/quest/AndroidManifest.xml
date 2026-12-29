@@ -22,6 +22,10 @@
     <uses-feature
         android:name="oculus.software.overlay_keyboard"
         android:required="false" />
+    <uses-feature
+        android:name="oculus.software.handtracking"
+        android:required="false" />
+    <uses-permission android:name="com.oculus.permission.HAND_TRACKING" />
     <metavr:uses-metavr-sdk
         metavr:minSdkVersion="69"
         metavr:targetSdkVersion="207" />
@@ -37,6 +41,9 @@
         <meta-data
             android:name="com.oculus.vr.focusaware"
             android:value="true" />
+        <meta-data
+            android:name="com.oculus.handtracking.version"
+            android:value="V2.0" />
 
         <!-- The sample hybrid app tags its panel activity with 2D and keeps the LAUNCHER filter, so the app still
              starts as a panel; the immersive activity is reached from the launcher itself. -->

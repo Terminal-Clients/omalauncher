@@ -6,6 +6,11 @@ Dates are when the build was uploaded to Play.
 
 ## Unreleased
 
+- Quest: immersive room enables hand tracking (hands as pointer, pinch select, gestures), so the room can be used
+  without controllers.
+- Quest: release APK keeps the Spatial SDK classes intact through R8; the minified build no longer crashes on
+  opening the immersive room with a duplicate `ScaleSystem`.
+
 ## Quest port 4 (fork, versionCode 53) - 2026-12-29
 
 The room's terminal says when its shell ended and starts another on a tap; Enter runs a typed command on the first
