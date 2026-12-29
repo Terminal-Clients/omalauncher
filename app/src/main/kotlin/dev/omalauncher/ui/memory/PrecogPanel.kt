@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.memory
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +17,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,6 +38,8 @@ import dev.omalauncher.ui.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.TextSize
+import java.util.Date
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
@@ -44,16 +49,16 @@ fun PrecogPanel(
 ) {
     val context = LocalContext.current
     val store = remember { MemoryStore(LauncherData.memoryDir(context)) }
+    val prefs = remember { context.getSharedPreferences("precog", Context.MODE_PRIVATE) }
     val scope = rememberCoroutineScope()
-    var scanning by remember { mutableStateOf(false) }
     val session = runtime.voice
-    val busy = session.busy || scanning
-    val text =
-        if (session.reply.isNotBlank()) {
-            session.reply
-        } else {
-            session.transcript.lastOrNull { it.who == "agent" }?.text.orEmpty()
-        }
+    var cached by remember { mutableStateOf(prefs.getString(KEY_CARDS, "").orEmpty()) }
+    var cachedAt by remember { mutableLongStateOf(prefs.getLong(KEY_AT, 0L)) }
+    var pending by remember { mutableStateOf(false) }
+    var collecting by remember { mutableStateOf(false) }
+    val active = session.busy || collecting
+    val live = if (session.reply.isNotBlank()) session.reply else ""
+    val text = if (active) live else cached
     val cards =
         remember(text) {
             text
@@ -62,6 +67,43 @@ fun PrecogPanel(
                 .filter { it.isNotEmpty() }
                 .toList()
         }
+    val timeFormat = remember(context) { android.text.format.DateFormat.getTimeFormat(context) }
+
+    fun scan() {
+        if (session.busy || collecting) return
+        collecting = true
+        pending = true
+        scope.launch {
+            session.hush()
+            val digest = runCatching { PrecogDigest.build(context, runtime, store) }.getOrDefault("")
+            if (session.agent == null) session.wake()
+            val asked = session.agent != null
+            if (asked) session.ask("$PRECOG_PROMPT\n\nContext:\n$digest")
+            if (!asked) pending = false
+            collecting = false
+        }
+    }
+
+    LaunchedEffect(pending, session.busy, session.transcript.size) {
+        if (!pending || session.busy || collecting) return@LaunchedEffect
+        val answer = session.transcript.lastOrNull { it.who == "agent" }?.text.orEmpty()
+        if (answer.isNotBlank()) {
+            cached = answer
+            cachedAt = System.currentTimeMillis()
+            prefs.edit().putString(KEY_CARDS, answer).putLong(KEY_AT, cachedAt).apply()
+        }
+        pending = false
+    }
+
+    LaunchedEffect(Unit) {
+        delay(1500)
+        if (cached.isBlank() || System.currentTimeMillis() - cachedAt >= REFRESH_MS) scan()
+        while (true) {
+            delay(POLL_MS)
+            if (!session.busy && System.currentTimeMillis() - cachedAt >= REFRESH_MS) scan()
+        }
+    }
+
     Box(modifier.fillMaxSize().background(Palette.background).safeDrawingPadding().padding(10.dp)) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -74,23 +116,21 @@ fun PrecogPanel(
                     "↻",
                     Modifier
                         .clip(LauncherStyle.shape(8.dp))
-                        .clickable(enabled = !busy) {
-                            scanning = true
-                            scope.launch {
-                                session.hush()
-                                val digest = runCatching { PrecogDigest.build(context, runtime, store) }.getOrDefault("")
-                                if (session.agent == null) session.wake()
-                                if (session.agent != null) session.ask("$PRECOG_PROMPT\n\nContext:\n$digest")
-                                scanning = false
-                            }
-                        }.padding(horizontal = 8.dp, vertical = 4.dp),
+                        .clickable(enabled = !active) { scan() }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                     style = Mono.copy(color = Palette.muted, fontSize = TextSize.Title),
+                )
+            }
+            if (cachedAt > 0) {
+                BasicText(
+                    stringResource(R.string.precog_updated, timeFormat.format(Date(cachedAt))),
+                    style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
                 )
             }
             Spacer(Modifier.height(6.dp))
             if (cards.isEmpty()) {
                 BasicText(
-                    stringResource(if (busy) R.string.voice_thinking else R.string.precog_empty),
+                    stringResource(if (active) R.string.voice_thinking else R.string.precog_empty),
                     style = Mono.copy(color = Palette.muted, fontSize = TextSize.Body),
                 )
             } else {
@@ -111,6 +151,11 @@ fun PrecogPanel(
         }
     }
 }
+
+private const val KEY_CARDS = "cards"
+private const val KEY_AT = "at"
+private const val REFRESH_MS = 10 * 60 * 1000L
+private const val POLL_MS = 60 * 1000L
 
 private const val PRECOG_PROMPT =
     "Precog: using the context below (the user's personal memory, recent files, phone folders and calendar), reply " +

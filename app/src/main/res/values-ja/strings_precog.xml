@@ -2,4 +2,5 @@
 <resources>
     <string name="precog_title">プリコグ</string>
     <string name="precog_empty">↻ をタップしてメモリーをスキャン</string>
+    <string name="precog_updated">更新 %1$s</string>
 </resources>

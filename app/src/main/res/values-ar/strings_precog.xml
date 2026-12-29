@@ -2,4 +2,5 @@
 <resources>
     <string name="precog_title">الرائي</string>
     <string name="precog_empty">اضغط ↻ لمسح ذاكرتك</string>
+    <string name="precog_updated">تم التحديث %1$s</string>
 </resources>

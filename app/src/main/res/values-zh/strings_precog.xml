@@ -2,4 +2,5 @@
 <resources>
     <string name="precog_title">预言者</string>
     <string name="precog_empty">点按 ↻ 扫描记忆</string>
+    <string name="precog_updated">已更新 %1$s</string>
 </resources>

@@ -2,4 +2,5 @@
 <resources>
     <string name="precog_title">پیش‌بین</string>
     <string name="precog_empty">برای اسکن حافظه ↻ را بزنید</string>
+    <string name="precog_updated">به‌روزرسانی %1$s</string>
 </resources>

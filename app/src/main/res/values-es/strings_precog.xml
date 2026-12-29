@@ -2,4 +2,5 @@
 <resources>
     <string name="precog_title">precog</string>
     <string name="precog_empty">toca ↻ para escanear tu memoria</string>
+    <string name="precog_updated">actualizado %1$s</string>
 </resources>

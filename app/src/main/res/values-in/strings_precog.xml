@@ -2,4 +2,5 @@
 <resources>
     <string name="precog_title">precog</string>
     <string name="precog_empty">ketuk ↻ untuk memindai memori</string>
+    <string name="precog_updated">diperbarui %1$s</string>
 </resources>

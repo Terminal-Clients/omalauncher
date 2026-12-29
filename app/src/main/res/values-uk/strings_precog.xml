@@ -2,4 +2,5 @@
 <resources>
     <string name="precog_title">провидець</string>
     <string name="precog_empty">натисніть ↻, щоб просканувати пам\'ять</string>
+    <string name="precog_updated">оновлено %1$s</string>
 </resources>

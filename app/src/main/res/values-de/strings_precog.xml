@@ -2,4 +2,5 @@
 <resources>
     <string name="precog_title">vorschau</string>
     <string name="precog_empty">tippe auf ↻, um deine erinnerung zu scannen</string>
+    <string name="precog_updated">aktualisiert %1$s</string>
 </resources>
