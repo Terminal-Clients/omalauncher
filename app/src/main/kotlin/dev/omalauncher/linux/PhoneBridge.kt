@@ -10,6 +10,7 @@ import dev.omalauncher.storage.MemoryStore
 import dev.omalauncher.storage.PhoneFolders
 import dev.omalauncher.PickActivity
 import dev.omalauncher.R
+import dev.omalauncher.SceneWindows
 import dev.omalauncher.ui.files.mimeOf
 import dev.omalauncher.widgets.lang.Str
 import dev.omalauncher.widgets.runtime.battery
@@ -64,6 +65,7 @@ class PhoneBridge(
     private val folders: PhoneFolders,
     private val link: () -> ComputerLink,
     private val deviceSync: () -> DeviceSync,
+    private val room: () -> SceneWindows?,
     private val scope: CoroutineScope,
 ) {
     private val inbox = File(proot.runtimeDir, "phone")
@@ -115,6 +117,7 @@ class PhoneBridge(
                     "airpods" -> airpods(args.getOrNull(1)?.takeIf { it.isNotEmpty() }, args.getOrNull(2))
                     "folders" -> withContext(Dispatchers.IO) { folders() }
                     "memory" -> withContext(Dispatchers.IO) { memory(args.drop(1)) }
+                    "room" -> room(args.drop(1))
                     "ls" -> withContext(Dispatchers.IO) { ls(args.getOrNull(1).orEmpty()) }
                     "get" -> withContext(Dispatchers.IO) { get(args.drop(1)) }
                     "put" -> withContext(Dispatchers.IO) { put(args.drop(1)) }
@@ -243,6 +246,22 @@ class PhoneBridge(
 
     private fun entryJson(entry: MemoryStore.Entry): Obj = Obj(mapOf("id" to Str(entry.id), "title" to Str(entry.title), "updated" to Num(entry.updated.toDouble())))
 
+    private fun room(args: List<String>): Answer {
+        val scene = room() ?: return Answer.Denied("the immersive room isn't open")
+        return when (args.firstOrNull()) {
+            "show" -> {
+                val text = args.drop(1).joinToString(" ").trim()
+                if (text.isEmpty()) return Answer.Usage("room show <text>")
+                if (scene.roomShowCard(text)) Answer.Ok(null) else Answer.Denied("the room can't show cards")
+            }
+            "open" -> {
+                val name = args.getOrNull(1) ?: return Answer.Usage("room open <ai|memory|precog|launcher>")
+                if (scene.roomFocusPanel(name)) Answer.Ok(null) else Answer.Error("room: no panel $name")
+            }
+            else -> Answer.Usage("room: show or open")
+        }
+    }
+
     private fun folders(): Answer = Answer.Ok(Lst(folders.folders().map { Obj(mapOf("name" to Str(it.name))) }))
 
     private fun ls(path: String): Answer {
@@ -363,7 +382,7 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "memory", "devices", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "memory", "room", "devices", "version")
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
         const val LOCATION_MS = 10_000L

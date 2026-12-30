@@ -18,6 +18,9 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.Lifecycle
@@ -123,6 +126,8 @@ class ImmersiveActivity :
 
     /** The windows waiting for their panel, in the order the panels are spawned. */
     private val pendingTerminals = ArrayDeque<TerminalWindows.Window>()
+
+    private var roomCards by mutableStateOf<List<String>>(emptyList())
 
     private val roomPanels = LinkedHashMap<String, Entity>()
     private val roomDefaults = HashMap<String, Pose>()
@@ -302,6 +307,19 @@ class ImmersiveActivity :
      * A terminal the launcher asked for: registered and placed here rather than opened as a window activity. The
      * panels are registered one by one because each holds its own window's view.
      */
+    override fun roomShowCard(text: String): Boolean {
+        val card = text.trim()
+        if (card.isEmpty()) return false
+        roomCards = (listOf(card) + roomCards).distinct().take(5)
+        return true
+    }
+
+    override fun roomFocusPanel(name: String): Boolean {
+        val entity = roomPanels[name] ?: return false
+        entity.setComponent(Transform(Pose(Vector3(0f, 1.45f, 1.7f))))
+        return true
+    }
+
     override fun roomTerminal(window: TerminalWindows.Window): Boolean {
         // One blueprint, several instances: the creator takes the next window waiting in the queue, in the order the
         // panels are spawned.
@@ -512,7 +530,7 @@ class ImmersiveActivity :
                 }
                 composePanel {
                     setContent {
-                        PrecogPanel(runtime)
+                        PrecogPanel(runtime, roomCards)
                     }
                 }
             },

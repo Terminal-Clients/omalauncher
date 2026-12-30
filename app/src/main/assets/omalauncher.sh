@@ -58,6 +58,11 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   one entry's text
        omalauncher memory delete <id>
                                   deletes an entry; prints nothing
+       omalauncher room show <text>
+                                  hangs a card on the Precog panel of the
+                                  immersive room, when it is open
+       omalauncher room open <ai|memory|precog|launcher>
+                                  brings a room panel to the front
        omalauncher devices        the connected devices (other phones, Omarchy
                                   computers), both ways: [{id, name, follows,
                                   theme, background, widgets}]; follows is "this
@@ -175,6 +180,16 @@ case $1 in
     elif [ "$2" = list ]; then
       [ $# -eq 2 ] || usage
     elif [ "$2" = get ] || [ "$2" = delete ]; then
+      [ $# -eq 3 ] || usage
+    else
+      usage
+    fi
+    ;;
+  room)
+    [ $# -ge 2 ] || usage
+    if [ "$2" = show ]; then
+      [ $# -ge 3 ] || usage
+    elif [ "$2" = open ]; then
       [ $# -eq 3 ] || usage
     else
       usage

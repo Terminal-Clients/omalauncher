@@ -171,6 +171,17 @@ class OmalauncherScriptTest {
         }
     }
 
+    @Test fun roomCommandsPassThrough() {
+        assertEquals(0, run("room", "show", "remember the milk").code)
+        assertEquals(listOf("room", "show", "remember the milk"), received)
+        assertEquals(0, run("room", "open", "ai").code)
+        assertEquals(listOf("room", "open", "ai"), received)
+        for (args in listOf(arrayOf("room"), arrayOf("room", "show"), arrayOf("room", "open"), arrayOf("room", "open", "ai", "extra"), arrayOf("room", "nope"))) {
+            assertEquals(args.joinToString(" "), 2, run(*args).code)
+        }
+        assertEquals(listOf("room", "open", "ai"), received)
+    }
+
     @Test fun answersBecomeExitCodes() {
         for ((reply, code) in listOf("ok\n[1,2]" to 0, "usage: days: 1 to 366" to 2, "denied: not allowed" to 3, "error: no AirPods connected" to 1)) {
             answer = { reply }

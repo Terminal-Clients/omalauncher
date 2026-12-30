@@ -12,4 +12,8 @@ import dev.omalauncher.ui.terminal.TerminalWindows
 interface SceneWindows {
     /** Shows [window] in the scene and returns true, or returns false to let it open as a panel. */
     fun roomTerminal(window: TerminalWindows.Window): Boolean
+
+    fun roomShowCard(text: String): Boolean = false
+
+    fun roomFocusPanel(name: String): Boolean = false
 }

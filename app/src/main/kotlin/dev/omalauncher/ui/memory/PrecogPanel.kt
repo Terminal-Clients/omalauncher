@@ -45,6 +45,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun PrecogPanel(
     runtime: Runtime,
+    roomCards: List<String> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -61,12 +62,14 @@ fun PrecogPanel(
     val live = if (session.reply.isNotBlank()) session.reply else ""
     val text = if (active) live else cached
     val cards =
-        remember(text, hidden) {
-            text
-                .lineSequence()
-                .map { it.trim().trimStart('-', '*', '•').trim() }
-                .filter { it.isNotEmpty() && it !in hidden }
-                .toList()
+        remember(text, hidden, roomCards) {
+            val agentCards =
+                text
+                    .lineSequence()
+                    .map { it.trim().trimStart('-', '*', '•').trim() }
+                    .filter { it.isNotEmpty() }
+                    .toList()
+            (roomCards + agentCards).distinct().filter { it !in hidden }
         }
 
     fun hide(card: String) {

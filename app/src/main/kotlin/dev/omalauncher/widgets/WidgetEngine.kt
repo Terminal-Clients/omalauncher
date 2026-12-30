@@ -1155,6 +1155,14 @@ class WidgetEngine(
             there; when a question can be answered from their notes, search memory first and cite the entry id. Keep
             secrets out of memory.
 
+            ## The room
+
+            On a Quest the launcher can open its immersive room: panels of the launcher, terminals, an AI
+            conversation, memory and Precog cards hang in space around the user. When the room is open,
+            `omalauncher room show <text>` hangs a card on the Precog panel and `omalauncher room open
+            <ai|memory|precog|launcher>` brings a panel to the front; outside the room they are refused. When the
+            user is in the room and asks to see or keep something, put it on a card instead of only printing it.
+
             ## Other devices
 
             Connected devices (the user's other phones and Omarchy computers with the Omalauncher plugin) keep widgets,
