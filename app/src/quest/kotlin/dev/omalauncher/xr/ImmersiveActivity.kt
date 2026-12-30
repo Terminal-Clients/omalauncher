@@ -156,6 +156,18 @@ class ImmersiveActivity :
         super.onDestroy()
     }
 
+    private fun arcPose(
+        angleDeg: Float,
+        y: Float,
+        radius: Float = 2f,
+    ): Pose {
+        val rad = Math.toRadians(angleDeg.toDouble()).toFloat()
+        return Pose(
+            Vector3(kotlin.math.sin(rad) * radius, y, kotlin.math.cos(rad) * radius),
+            com.meta.spatial.core.Quaternion(0f, angleDeg, 0f),
+        )
+    }
+
     private fun panelEntity(
         name: String,
         pose: Pose,
@@ -173,10 +185,14 @@ class ImmersiveActivity :
         entity: Entity,
         fallback: Pose,
     ) {
-        val raw = roomPrefs.getString("pose_$name", null) ?: return
+        val raw = roomPrefs.getString("arcpose_$name", null) ?: return
         val parts = raw.split(',').mapNotNull { it.trim().toFloatOrNull() }
         if (parts.size < 7) return
-        val pose = Pose(Vector3(parts[0], parts[1], parts[2]), com.meta.spatial.core.Quaternion(parts[3], parts[4], parts[5], parts[6]))
+        val pose =
+            Pose(
+                Vector3(parts[0], parts[1], parts[2]),
+                com.meta.spatial.core.Quaternion(w = parts[6], x = parts[3], y = parts[4], z = parts[5]),
+            )
         entity.setComponent(Transform(pose))
         if (parts.size >= 10 && entity.getComponent<Scale>() != null) {
             entity.setComponent(Scale(Vector3(parts[7], parts[8], parts[9])))
@@ -190,7 +206,7 @@ class ImmersiveActivity :
             val scale = entity.getComponent<Scale>()?.scale ?: Vector3(1f)
             val values =
                 listOf(pose.t.x, pose.t.y, pose.t.z, pose.q.x, pose.q.y, pose.q.z, pose.q.w, scale.x, scale.y, scale.z)
-            edit.putString("pose_$name", values.joinToString(","))
+            edit.putString("arcpose_$name", values.joinToString(","))
         }
         edit.apply()
     }
@@ -201,7 +217,7 @@ class ImmersiveActivity :
             val pose = roomDefaults[name] ?: continue
             entity.setComponent(Transform(pose))
             if (entity.getComponent<Scale>() != null) entity.setComponent(Scale(Vector3(1f)))
-            edit.remove("pose_$name")
+            edit.remove("arcpose_$name")
         }
         edit.apply()
     }
@@ -250,10 +266,10 @@ class ImmersiveActivity :
         )
         panelEntity(
             "ai",
-            Pose(Vector3(AI_PANEL_X, AI_PANEL_Y, 2f)),
+            arcPose(AI_ANGLE, AI_PANEL_Y),
             listOf(
                 Panel(R.id.xr_ai_panel, MeshCollision.LineTest),
-                Transform(Pose(Vector3(AI_PANEL_X, AI_PANEL_Y, 2f))),
+                Transform(arcPose(AI_ANGLE, AI_PANEL_Y)),
                 Scale(Vector3(1f)),
                 IsdkGrabbable(movementType = IsdkGrabMovementType.Direct),
                 IsdkGrabConstraints(maxGrabbers = 2, scaleMinMax = Vector2(0.6f, 2f)),
@@ -261,10 +277,10 @@ class ImmersiveActivity :
         )
         panelEntity(
             "memory",
-            Pose(Vector3(MEMORY_PANEL_X, MEMORY_PANEL_Y, 2f)),
+            arcPose(RIGHT_ARC_ANGLE, MEMORY_PANEL_Y),
             listOf(
                 Panel(R.id.xr_memory_panel, MeshCollision.LineTest),
-                Transform(Pose(Vector3(MEMORY_PANEL_X, MEMORY_PANEL_Y, 2f))),
+                Transform(arcPose(RIGHT_ARC_ANGLE, MEMORY_PANEL_Y)),
                 Scale(Vector3(1f)),
                 IsdkGrabbable(movementType = IsdkGrabMovementType.Direct),
                 IsdkGrabConstraints(maxGrabbers = 2, scaleMinMax = Vector2(0.6f, 2f)),
@@ -272,10 +288,10 @@ class ImmersiveActivity :
         )
         panelEntity(
             "precog",
-            Pose(Vector3(PRECOG_PANEL_X, PRECOG_PANEL_Y, 2f)),
+            arcPose(RIGHT_ARC_ANGLE, PRECOG_PANEL_Y),
             listOf(
                 Panel(R.id.xr_precog_panel, MeshCollision.LineTest),
-                Transform(Pose(Vector3(PRECOG_PANEL_X, PRECOG_PANEL_Y, 2f))),
+                Transform(arcPose(RIGHT_ARC_ANGLE, PRECOG_PANEL_Y)),
                 Scale(Vector3(1f)),
                 IsdkGrabbable(movementType = IsdkGrabMovementType.Direct),
                 IsdkGrabConstraints(maxGrabbers = 2, scaleMinMax = Vector2(0.6f, 2f)),
@@ -545,23 +561,23 @@ class ImmersiveActivity :
         /** Terminals stand in a row to the left of the launcher, a hand's width apart. */
         const val TERMINAL_WIDTH = 1.35f
         const val TERMINAL_HEIGHT = 0.96f
-        const val TERMINAL_OFFSET = -1.75f
+        const val TERMINAL_OFFSET = -1.45f
         const val TERMINAL_GAP = 0.15f
 
         const val AI_PANEL_WIDTH = 1.15f
         const val AI_PANEL_HEIGHT = 1.3f
-        const val AI_PANEL_X = 1.5f
-        const val AI_PANEL_Y = 1.4f
+        const val AI_PANEL_Y = 1.45f
+        const val AI_ANGLE = 20f
 
-        const val MEMORY_PANEL_WIDTH = 1.15f
-        const val MEMORY_PANEL_HEIGHT = 1.3f
-        const val MEMORY_PANEL_X = 2.8f
-        const val MEMORY_PANEL_Y = 1.4f
+        const val RIGHT_ARC_ANGLE = 38f
 
-        const val PRECOG_PANEL_WIDTH = 1.15f
-        const val PRECOG_PANEL_HEIGHT = 1.3f
-        const val PRECOG_PANEL_X = 4.1f
-        const val PRECOG_PANEL_Y = 1.4f
+        const val MEMORY_PANEL_WIDTH = 1f
+        const val MEMORY_PANEL_HEIGHT = 1.05f
+        const val MEMORY_PANEL_Y = 0.95f
+
+        const val PRECOG_PANEL_WIDTH = 1f
+        const val PRECOG_PANEL_HEIGHT = 1.05f
+        const val PRECOG_PANEL_Y = 2.05f
     }
 }
 
