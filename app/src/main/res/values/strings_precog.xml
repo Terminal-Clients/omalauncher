@@ -3,4 +3,7 @@
     <string name="precog_title">Precog</string>
     <string name="precog_empty">tap ↻ to scan your memory</string>
     <string name="precog_updated">updated %1$s</string>
+    <string name="precog_save">save</string>
+    <string name="precog_hide">hide</string>
+    <string name="precog_reset">reset layout</string>
 </resources>

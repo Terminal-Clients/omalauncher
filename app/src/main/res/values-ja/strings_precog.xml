@@ -3,4 +3,7 @@
     <string name="precog_title">プリコグ</string>
     <string name="precog_empty">↻ をタップしてメモリーをスキャン</string>
     <string name="precog_updated">更新 %1$s</string>
+    <string name="precog_save">保存</string>
+    <string name="precog_hide">非表示</string>
+    <string name="precog_reset">レイアウトをリセット</string>
 </resources>

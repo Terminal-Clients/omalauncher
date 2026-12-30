@@ -3,4 +3,7 @@
     <string name="precog_title">precog</string>
     <string name="precog_empty">chạm ↻ để quét bộ nhớ</string>
     <string name="precog_updated">cập nhật %1$s</string>
+    <string name="precog_save">lưu</string>
+    <string name="precog_hide">ẩn</string>
+    <string name="precog_reset">đặt lại bố cục</string>
 </resources>

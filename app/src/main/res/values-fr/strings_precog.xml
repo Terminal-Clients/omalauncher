@@ -3,4 +3,7 @@
     <string name="precog_title">précog</string>
     <string name="precog_empty">touchez ↻ pour analyser votre mémoire</string>
     <string name="precog_updated">mis à jour %1$s</string>
+    <string name="precog_save">enregistrer</string>
+    <string name="precog_hide">masquer</string>
+    <string name="precog_reset">réinitialiser la disposition</string>
 </resources>

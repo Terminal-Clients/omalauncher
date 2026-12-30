@@ -3,4 +3,7 @@
     <string name="precog_title">precog</string>
     <string name="precog_empty">hafızayı taramak için ↻ simgesine dokun</string>
     <string name="precog_updated">güncellendi %1$s</string>
+    <string name="precog_save">kaydet</string>
+    <string name="precog_hide">gizle</string>
+    <string name="precog_reset">düzeni sıfırla</string>
 </resources>

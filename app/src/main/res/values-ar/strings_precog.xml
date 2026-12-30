@@ -3,4 +3,7 @@
     <string name="precog_title">الرائي</string>
     <string name="precog_empty">اضغط ↻ لمسح ذاكرتك</string>
     <string name="precog_updated">تم التحديث %1$s</string>
+    <string name="precog_save">حفظ</string>
+    <string name="precog_hide">إخفاء</string>
+    <string name="precog_reset">إعادة تعيين التخطيط</string>
 </resources>

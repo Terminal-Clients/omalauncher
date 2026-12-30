@@ -3,4 +3,7 @@
     <string name="precog_title">провидець</string>
     <string name="precog_empty">натисніть ↻, щоб просканувати пам\'ять</string>
     <string name="precog_updated">оновлено %1$s</string>
+    <string name="precog_save">зберегти</string>
+    <string name="precog_hide">сховати</string>
+    <string name="precog_reset">скинути розкладку</string>
 </resources>

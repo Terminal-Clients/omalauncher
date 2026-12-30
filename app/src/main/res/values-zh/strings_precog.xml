@@ -3,4 +3,7 @@
     <string name="precog_title">预言者</string>
     <string name="precog_empty">点按 ↻ 扫描记忆</string>
     <string name="precog_updated">已更新 %1$s</string>
+    <string name="precog_save">保存</string>
+    <string name="precog_hide">隐藏</string>
+    <string name="precog_reset">重置布局</string>
 </resources>

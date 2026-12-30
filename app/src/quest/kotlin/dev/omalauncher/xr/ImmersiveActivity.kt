@@ -124,6 +124,11 @@ class ImmersiveActivity :
     /** The windows waiting for their panel, in the order the panels are spawned. */
     private val pendingTerminals = ArrayDeque<TerminalWindows.Window>()
 
+    private val roomPanels = LinkedHashMap<String, Entity>()
+    private val roomDefaults = HashMap<String, Pose>()
+    private val roomPrefs by lazy { getSharedPreferences("room", MODE_PRIVATE) }
+    private val resetLayoutAction: () -> Unit = { resetLayout() }
+
     private fun wallpaperNow(): Bitmap? =
         SceneWallpaper.decode(runtime.themes.background) ?: runtime.themes.wallpaper?.asAndroidBitmap()
 
@@ -136,11 +141,69 @@ class ImmersiveActivity :
         scope.launch { runtime.themes.load() }
         // From now on the launcher's terminals come here instead of opening window activities.
         runtime.sceneWindows = this
+        runtime.roomResetLayout = resetLayoutAction
+    }
+
+    override fun onPause() {
+        saveLayout()
+        super.onPause()
     }
 
     override fun onDestroy() {
+        saveLayout()
         if (runtime.sceneWindows === this) runtime.sceneWindows = null
+        if (runtime.roomResetLayout === resetLayoutAction) runtime.roomResetLayout = null
         super.onDestroy()
+    }
+
+    private fun panelEntity(
+        name: String,
+        pose: Pose,
+        components: List<com.meta.spatial.core.ComponentBase>,
+    ): Entity {
+        val entity = Entity.create(components)
+        roomPanels[name] = entity
+        roomDefaults[name] = pose
+        restoreLayout(name, entity, pose)
+        return entity
+    }
+
+    private fun restoreLayout(
+        name: String,
+        entity: Entity,
+        fallback: Pose,
+    ) {
+        val raw = roomPrefs.getString("pose_$name", null) ?: return
+        val parts = raw.split(',').mapNotNull { it.trim().toFloatOrNull() }
+        if (parts.size < 7) return
+        val pose = Pose(Vector3(parts[0], parts[1], parts[2]), com.meta.spatial.core.Quaternion(parts[3], parts[4], parts[5], parts[6]))
+        entity.setComponent(Transform(pose))
+        if (parts.size >= 10 && entity.getComponent<Scale>() != null) {
+            entity.setComponent(Scale(Vector3(parts[7], parts[8], parts[9])))
+        }
+    }
+
+    private fun saveLayout() {
+        val edit = roomPrefs.edit()
+        for ((name, entity) in roomPanels) {
+            val pose = entity.getComponent<Transform>()?.transform ?: continue
+            val scale = entity.getComponent<Scale>()?.scale ?: Vector3(1f)
+            val values =
+                listOf(pose.t.x, pose.t.y, pose.t.z, pose.q.x, pose.q.y, pose.q.z, pose.q.w, scale.x, scale.y, scale.z)
+            edit.putString("pose_$name", values.joinToString(","))
+        }
+        edit.apply()
+    }
+
+    private fun resetLayout() {
+        val edit = roomPrefs.edit()
+        for ((name, entity) in roomPanels) {
+            val pose = roomDefaults[name] ?: continue
+            entity.setComponent(Transform(pose))
+            if (entity.getComponent<Scale>() != null) entity.setComponent(Scale(Vector3(1f)))
+            edit.remove("pose_$name")
+        }
+        edit.apply()
     }
 
     override fun onSceneReady() {
@@ -176,14 +239,18 @@ class ImmersiveActivity :
         )
 
         // The launcher floats in front of the picture, the way the SDK's forward points: no turn needed on +z.
-        Entity.create(
+        panelEntity(
+            "launcher",
+            Pose(Vector3(0f, 1.5f, 2f)),
             listOf(
                 Panel(R.id.xr_launcher_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(0f, 1.5f, 2f))),
                 Grabbable(),
             ),
         )
-        Entity.create(
+        panelEntity(
+            "ai",
+            Pose(Vector3(AI_PANEL_X, AI_PANEL_Y, 2f)),
             listOf(
                 Panel(R.id.xr_ai_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(AI_PANEL_X, AI_PANEL_Y, 2f))),
@@ -192,7 +259,9 @@ class ImmersiveActivity :
                 IsdkGrabConstraints(maxGrabbers = 2, scaleMinMax = Vector2(0.6f, 2f)),
             ),
         )
-        Entity.create(
+        panelEntity(
+            "memory",
+            Pose(Vector3(MEMORY_PANEL_X, MEMORY_PANEL_Y, 2f)),
             listOf(
                 Panel(R.id.xr_memory_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(MEMORY_PANEL_X, MEMORY_PANEL_Y, 2f))),
@@ -201,7 +270,9 @@ class ImmersiveActivity :
                 IsdkGrabConstraints(maxGrabbers = 2, scaleMinMax = Vector2(0.6f, 2f)),
             ),
         )
-        Entity.create(
+        panelEntity(
+            "precog",
+            Pose(Vector3(PRECOG_PANEL_X, PRECOG_PANEL_Y, 2f)),
             listOf(
                 Panel(R.id.xr_precog_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(PRECOG_PANEL_X, PRECOG_PANEL_Y, 2f))),
@@ -410,7 +481,12 @@ class ImmersiveActivity :
                 }
                 composePanel {
                     setContent {
-                        MemoryPanel()
+                        CompositionLocalProvider(
+                            LocalOnBackPressedDispatcherOwner provides backOwner,
+                            LocalActivityResultRegistryOwner provides backOwner,
+                        ) {
+                            MemoryPanel()
+                        }
                     }
                 }
             },

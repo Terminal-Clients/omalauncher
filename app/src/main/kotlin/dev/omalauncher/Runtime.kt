@@ -184,6 +184,8 @@ class Runtime(
 
     /** The room, when it runs: its terminals are panels in the scene rather than window activities. */
     var sceneWindows: SceneWindows? = null
+
+    var roomResetLayout: (() -> Unit)? = null
     private var started = false
     private var prepared = false
 

@@ -3,4 +3,7 @@
     <string name="precog_title">پیش‌بین</string>
     <string name="precog_empty">برای اسکن حافظه ↻ را بزنید</string>
     <string name="precog_updated">به‌روزرسانی %1$s</string>
+    <string name="precog_save">ذخیره</string>
+    <string name="precog_hide">پنهان</string>
+    <string name="precog_reset">بازنشانی چیدمان</string>
 </resources>

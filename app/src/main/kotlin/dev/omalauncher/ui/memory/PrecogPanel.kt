@@ -56,17 +56,23 @@ fun PrecogPanel(
     var cachedAt by remember { mutableLongStateOf(prefs.getLong(KEY_AT, 0L)) }
     var pending by remember { mutableStateOf(false) }
     var collecting by remember { mutableStateOf(false) }
+    var hidden by remember { mutableStateOf(prefs.getStringSet(KEY_HIDDEN, emptySet()).orEmpty()) }
     val active = session.busy || collecting
     val live = if (session.reply.isNotBlank()) session.reply else ""
     val text = if (active) live else cached
     val cards =
-        remember(text) {
+        remember(text, hidden) {
             text
                 .lineSequence()
                 .map { it.trim().trimStart('-', '*', '•').trim() }
-                .filter { it.isNotEmpty() }
+                .filter { it.isNotEmpty() && it !in hidden }
                 .toList()
         }
+
+    fun hide(card: String) {
+        hidden = hidden + card
+        prefs.edit().putStringSet(KEY_HIDDEN, hidden).apply()
+    }
     val timeFormat = remember(context) { android.text.format.DateFormat.getTimeFormat(context) }
 
     fun scan() {
@@ -113,6 +119,14 @@ fun PrecogPanel(
                     style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title),
                 )
                 BasicText(
+                    stringResource(R.string.precog_reset),
+                    Modifier
+                        .clip(LauncherStyle.shape(8.dp))
+                        .clickable { runtime.roomResetLayout?.invoke() }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+                )
+                BasicText(
                     "↻",
                     Modifier
                         .clip(LauncherStyle.shape(8.dp))
@@ -144,6 +158,26 @@ fun PrecogPanel(
                                 .padding(8.dp),
                         ) {
                             BasicText(card, style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Body))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                BasicText(
+                                    stringResource(R.string.precog_save),
+                                    Modifier
+                                        .clip(LauncherStyle.shape(6.dp))
+                                        .clickable {
+                                            runCatching { store.add(card) }
+                                            hide(card)
+                                        }.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    style = Mono.copy(color = Palette.accent, fontSize = TextSize.Small),
+                                )
+                                BasicText(
+                                    stringResource(R.string.precog_hide),
+                                    Modifier
+                                        .clip(LauncherStyle.shape(6.dp))
+                                        .clickable { hide(card) }
+                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                    style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+                                )
+                            }
                         }
                     }
                 }
@@ -154,6 +188,7 @@ fun PrecogPanel(
 
 private const val KEY_CARDS = "cards"
 private const val KEY_AT = "at"
+private const val KEY_HIDDEN = "hidden"
 private const val REFRESH_MS = 10 * 60 * 1000L
 private const val POLL_MS = 60 * 1000L
 
