@@ -28,7 +28,11 @@ import com.meta.spatial.compose.composePanel
 import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose
 import com.meta.spatial.core.SpatialFeature
+import com.meta.spatial.core.Vector2
 import com.meta.spatial.core.Vector3
+import com.meta.spatial.isdk.IsdkGrabConstraints
+import com.meta.spatial.isdk.IsdkGrabMovementType
+import com.meta.spatial.isdk.IsdkGrabbable
 import com.meta.spatial.runtime.AlphaMode
 import com.meta.spatial.runtime.ReferenceSpace
 import com.meta.spatial.runtime.SamplerConfig
@@ -44,6 +48,7 @@ import com.meta.spatial.toolkit.Panel
 import com.meta.spatial.toolkit.PanelRegistration
 import com.meta.spatial.toolkit.PanelRenderMode
 import com.meta.spatial.toolkit.QuadShapeOptions
+import com.meta.spatial.toolkit.Scale
 import com.meta.spatial.toolkit.Transform
 import com.meta.spatial.toolkit.UIPanelRenderOptions
 import com.meta.spatial.toolkit.UIPanelSettings
@@ -182,21 +187,27 @@ class ImmersiveActivity :
             listOf(
                 Panel(R.id.xr_ai_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(AI_PANEL_X, AI_PANEL_Y, 2f))),
-                Grabbable(),
+                Scale(Vector3(1f)),
+                IsdkGrabbable(movementType = IsdkGrabMovementType.Direct),
+                IsdkGrabConstraints(maxGrabbers = 2, scaleMinMax = Vector2(0.6f, 2f)),
             ),
         )
         Entity.create(
             listOf(
                 Panel(R.id.xr_memory_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(MEMORY_PANEL_X, MEMORY_PANEL_Y, 2f))),
-                Grabbable(),
+                Scale(Vector3(1f)),
+                IsdkGrabbable(movementType = IsdkGrabMovementType.Direct),
+                IsdkGrabConstraints(maxGrabbers = 2, scaleMinMax = Vector2(0.6f, 2f)),
             ),
         )
         Entity.create(
             listOf(
                 Panel(R.id.xr_precog_panel, MeshCollision.LineTest),
                 Transform(Pose(Vector3(PRECOG_PANEL_X, PRECOG_PANEL_Y, 2f))),
-                Grabbable(),
+                Scale(Vector3(1f)),
+                IsdkGrabbable(movementType = IsdkGrabMovementType.Direct),
+                IsdkGrabConstraints(maxGrabbers = 2, scaleMinMax = Vector2(0.6f, 2f)),
             ),
         )
         // A headset cannot press Super+T, so the room opens with a terminal beside the launcher.
