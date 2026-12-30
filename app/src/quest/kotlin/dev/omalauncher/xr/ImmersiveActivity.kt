@@ -162,10 +162,7 @@ class ImmersiveActivity :
         radius: Float = 2f,
     ): Pose {
         val rad = Math.toRadians(angleDeg.toDouble()).toFloat()
-        return Pose(
-            Vector3(kotlin.math.sin(rad) * radius, y, kotlin.math.cos(rad) * radius),
-            com.meta.spatial.core.Quaternion(0f, angleDeg, 0f),
-        )
+        return Pose(Vector3(kotlin.math.sin(rad) * radius, y, kotlin.math.cos(rad) * radius))
     }
 
     private fun panelEntity(
@@ -185,7 +182,7 @@ class ImmersiveActivity :
         entity: Entity,
         fallback: Pose,
     ) {
-        val raw = roomPrefs.getString("arcpose_$name", null) ?: return
+        val raw = roomPrefs.getString("arcpose2_$name", null) ?: return
         val parts = raw.split(',').mapNotNull { it.trim().toFloatOrNull() }
         if (parts.size < 7) return
         val pose =
@@ -206,7 +203,7 @@ class ImmersiveActivity :
             val scale = entity.getComponent<Scale>()?.scale ?: Vector3(1f)
             val values =
                 listOf(pose.t.x, pose.t.y, pose.t.z, pose.q.x, pose.q.y, pose.q.z, pose.q.w, scale.x, scale.y, scale.z)
-            edit.putString("arcpose_$name", values.joinToString(","))
+            edit.putString("arcpose2_$name", values.joinToString(","))
         }
         edit.apply()
     }
@@ -217,7 +214,7 @@ class ImmersiveActivity :
             val pose = roomDefaults[name] ?: continue
             entity.setComponent(Transform(pose))
             if (entity.getComponent<Scale>() != null) entity.setComponent(Scale(Vector3(1f)))
-            edit.remove("arcpose_$name")
+            edit.remove("arcpose2_$name")
         }
         edit.apply()
     }
