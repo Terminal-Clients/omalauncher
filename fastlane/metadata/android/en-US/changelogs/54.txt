@@ -1,0 +1,1 @@
+1.14.0. Quest: the immersive room goes spatial-AI — hand tracking with movable and two-hand-scalable panels, an AI conversation panel, personal memory saved and recalled with omalauncher memory, and a Precog panel that scans your memory, files and calendar into cards.

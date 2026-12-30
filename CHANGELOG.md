@@ -6,10 +6,23 @@ Dates are when the build was uploaded to Play.
 
 ## Unreleased
 
-- Quest: immersive room enables hand tracking (hands as pointer, pinch select, gestures), so the room can be used
-  without controllers.
-- Quest: release APK keeps the Spatial SDK classes intact through R8; the minified build no longer crashes on
-  opening the immersive room with a duplicate `ScaleSystem`.
+## Quest port 5 (fork, versionCode 54) - 2026-12-30
+
+The room becomes a spatial AI space: hands move and scale the panels, an AI conversation sits beside the launcher,
+personal memory is saved and recalled, and Precog scans it into cards.
+
+- Hand tracking is enabled in the immersive room (hands as pointer and pinch select), so the room can be used
+  without controllers; panels can be grabbed and moved, and the AI, memory and Precog panels can be scaled with
+  two hands.
+- A dedicated AI panel beside the launcher hosts the voice conversation: ask an agent by voice or text and read the
+  replies there.
+- Personal memory: notes saved with `omalauncher memory` (add, add-file, search, list, get, delete) live outside
+  the rootfs in `~/.local/share/omalauncher/memory`, are searchable from the memory panel, and link to related
+  notes by shared words.
+- Precog: the fourth panel scans memory, recent files, allowed phone folders and the calendar and shows 3–5
+  actionable cards; it rescans on entering the room and every ten minutes, keeping the last cards and their time.
+- Release APK keeps the Spatial SDK classes intact through R8; the minified build no longer crashes on opening the
+  immersive room with a duplicate `ScaleSystem`.
 
 ## Quest port 4 (fork, versionCode 53) - 2026-12-29
 
